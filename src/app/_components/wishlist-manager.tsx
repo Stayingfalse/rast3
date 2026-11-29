@@ -155,7 +155,6 @@ export function WishlistManager() {
     return null; // Don't show anything if not authenticated
   }
 
-
   if (!userProfile) {
     return <Preloader message="Santa is sorting your parcels..." />;
   }
@@ -178,10 +177,16 @@ export function WishlistManager() {
   const orgStatus = (userProfile as { orgStatus?: string | null }).orgStatus;
   if (orgStatus !== "ACTIVE") {
     return (
-      <section className="label-stock w-full overflow-hidden" aria-labelledby="join-a-group">
+      <section
+        className="label-stock w-full overflow-hidden"
+        aria-labelledby="join-a-group"
+      >
         <div className="airmail h-2.5" aria-hidden />
         <div className="flex flex-col gap-3 p-6 sm:p-8">
-          <h2 id="join-a-group" className="font-expanded text-ink text-2xl font-extrabold">
+          <h2
+            id="join-a-group"
+            className="font-expanded text-ink text-2xl font-extrabold"
+          >
             {orgStatus === "PENDING"
               ? "Your organisation is waiting for approval"
               : "Join a group to start gifting"}
@@ -193,7 +198,9 @@ export function WishlistManager() {
           </p>
           <div>
             <Link href="/groups" className="btn-post">
-              {orgStatus === "PENDING" ? "Your groups" : "Join or start a group"}
+              {orgStatus === "PENDING"
+                ? "Your groups"
+                : "Join or start a group"}
             </Link>
           </div>
         </div>
@@ -221,37 +228,47 @@ export function WishlistManager() {
     );
   };
 
+  // this Christmas only (owner, 28 Nov); all years as a footnote
   const statItems = [
-    { value: stats?.totalUsers, label: "members" },
-    { value: stats?.totalLinks, label: "wishlists" },
-    { value: stats?.totalGiftsSent, label: "gifts sent" },
-    { value: stats?.totalLinksInWorkplace, label: "in your organisation" },
-    { value: stats?.totalLinksInTeam, label: "in your team" },
-    { value: stats?.totalUnallocatedLinks, label: "not yet picked up" },
+    { value: stats?.members, label: "taking part" },
+    { value: stats?.gifted, label: "have had a gift" },
+    { value: stats?.giftsSent, label: "gifts sent" },
+    { value: stats?.inWorkplace, label: "in your organisation" },
+    { value: stats?.inTeam, label: "in your team" },
+    { value: stats?.notPickedUp, label: "not yet picked up" },
   ].filter((s): s is { value: number; label: string } => s.value !== undefined);
 
   const waitingForPeople =
     (!assignments || assignments.length === 0) &&
     stats &&
-    stats.totalLinks < 10 &&
-    (stats.totalLinksInTeam ?? 0) < 2;
+    stats.members < 10 &&
+    (stats.inTeam ?? 0) < 2;
 
   return (
     <div className="w-full space-y-10">
-      {statItems.length > 0 && (
-        <dl className="border-frost/25 grid grid-cols-2 border-y sm:grid-cols-3 lg:grid-cols-6">
-          {statItems.map((s) => (
-            <div
-              key={s.label}
-              className="border-frost/15 px-1 py-4 lg:border-l lg:px-4 lg:first:border-l-0"
-            >
-              <dt className="text-frost-soft text-sm">{s.label}</dt>
-              <dd className="tabular font-expanded text-frost text-2xl font-extrabold">
-                {s.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+      {statItems.length > 0 && stats && (
+        <section aria-labelledby="season-stats-title">
+          <h2 id="season-stats-title" className="sr-only">
+            Christmas {stats.season} so far
+          </h2>
+          <dl className="border-frost/25 grid grid-cols-2 border-y sm:grid-cols-3 lg:grid-cols-6">
+            {statItems.map((s) => (
+              <div
+                key={s.label}
+                className="border-frost/15 px-1 py-4 lg:border-l lg:px-4 lg:first:border-l-0"
+              >
+                <dt className="text-frost-soft text-sm">{s.label}</dt>
+                <dd className="tabular font-expanded text-frost text-2xl font-extrabold">
+                  {s.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-frost-soft mt-2 text-xs tabular-nums">
+            Christmas {stats.season} so far. All years: {stats.allYears.members}{" "}
+            members, {stats.allYears.gifts} gifts sent.
+          </p>
+        </section>
       )}
 
       {/* last-order countdown, above the pick-up button and the parcels */}

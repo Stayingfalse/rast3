@@ -82,8 +82,10 @@ export default async function Page({ params }: Props) {
           <li key={i} className="label-stock flex flex-col overflow-hidden">
             <div className="airmail h-2.5" aria-hidden />
             {n.photos.length > 0 && (
+              // one shape for every card: one photo fills it, two sit side by
+              // side, three are one large and two stacked
               <div
-                className={`bg-night-deep grid gap-0.5 ${n.photos.length === 1 ? "grid-cols-1" : n.photos.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}
+                className={`bg-night-deep grid aspect-[4/3] gap-0.5 ${n.photos.length === 1 ? "grid-cols-1" : n.photos.length === 2 ? "grid-cols-2" : "grid-cols-2 grid-rows-2"}`}
               >
                 {n.photos.map((url, j) => (
                   // eslint-disable-next-line @next/next/no-img-element -- stored thank-you photos, through our image proxy
@@ -92,7 +94,7 @@ export default async function Page({ params }: Props) {
                     src={getProxyImageUrl(url)}
                     alt={`Photo ${j + 1} with ${n.name}'s thank-you`}
                     loading="lazy"
-                    className="aspect-[4/3] h-full w-full object-cover"
+                    className={`h-full min-h-0 w-full object-cover ${n.photos.length === 3 && j === 0 ? "row-span-2" : ""}`}
                   />
                 ))}
               </div>

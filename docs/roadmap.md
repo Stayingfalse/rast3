@@ -2349,3 +2349,11 @@ that don't touch the data model. Known items to include:
     numbers); approve the recap wording.
   - **Next (nightly, 30 Nov):** the backlog item the owner picks; otherwise
     check how the "join a group" and organiser emails did on their first days.
+- **29 Nov (owner): community and friends members couldn't post a thank-you
+  from the home page.** The "Say thank you" form above the thank-you feed
+  showed only for members of an approved workplace (`/api/kudos/allowed`),
+  so someone only in a Discord community or a friends group could thank only
+  through a specific gift, once it showed. Now any member of an approved
+  group (workplace, community or friends) sees it; their thank-you lands in
+  their group's feed. Workplaces awaiting approval still can't. Spec:
+  `group-thanks` (a friends-only member sees the form).

@@ -2330,3 +2330,22 @@ that don't touch the data model. Known items to include:
   gifts. Checked: every pick-up (workplace first 3, more, other teams,
   groups) only hands out lists checked in for this season; a new profile with
   a wishlist checks in.
+- **Nightly run, 29 Nov: the Christmas recap email, built and switched off**
+  (backlog "Year-in-review recap"). When gifting closes (6 January), each
+  member who took part hears their own year once: wishlists picked up, gifts
+  sent, gifts Santas sent them (only those old enough to show), thank-yous
+  posted, the site's rounded total, and "opens again in November". If they
+  received a gift and haven't thanked, the button is "Post a thank-you".
+  `SEASON_RECAP` (migration `20261129060000_season_recap`); 14 days from
+  close; the usual opt-out, quiet hours and daily limit. **Off until the owner
+  approves the wording** in `docs/marketing/season-recap.md`
+  (`RECAP_APPROVED`). Spec `season-recap.spec.ts`: nothing while open,
+  nothing before approval, one each after close; the mailbox spec opens its
+  links.
+  - Settings / Sign-in (the last admin page on the old look) is held until
+    after the season: it holds the Gmail sign-in that sends every email, and
+    e2e can't test Google's consent screen.
+  - **Waiting on the owner:** merge #123 (this Christmas's dashboard
+    numbers); approve the recap wording.
+  - **Next (nightly, 30 Nov):** the backlog item the owner picks; otherwise
+    check how the "join a group" and organiser emails did on their first days.

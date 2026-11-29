@@ -128,34 +128,37 @@ export const wishlistRouter = createTRPCRouter({
       });
     }),
 
-  /** Counts for the dashboard: site-wide, plus your workplace and team when you have them. */
+  /**
+   * Counts for the dashboard: site-wide, plus your workplace and team when
+   * you have them. This Christmas only (owner, 28 Nov): taking part means
+   * checked in this season (new sign-ups check in when they add their
+   * wishlist), and only those lists are ever handed out. Counted over every
+   * year, "not yet picked up" included everyone from last year who hasn't
+   * come back. All-years totals stay, as a footnote.
+   */
   getAssignmentStats: protectedProcedure.query(async ({ ctx }) => {
     const userId = ctx.session.user.id;
+    const season = currentSeason();
     const { org, team } = await getWorkplace(ctx.db, userId);
-    const withList = { amazonWishlistUrl: { not: null } };
-    const unpicked = { id: { not: userId }, ownedWishlist: { none: { isActive: true } } };
+    const takingPart = { amazonWishlistUrl: { not: null }, profileCompleted: true, ...checkedIn(season) };
 
-    const [totalUsers, totalLinks, totalUnallocatedLinks, totalGiftsSent] = await Promise.all([
-      ctx.db.user.count({ where: { ...withList, profileCompleted: true } }),
-      ctx.db.user.count({ where: withList }),
-      ctx.db.user.count({ where: { ...withList, ...unpicked } }),
+    const [members, gifted, notPickedUp, giftsSent, allMembers, allGifts] = await Promise.all([
+      ctx.db.user.count({ where: takingPart }),
+      // lists that have had at least one gift this Christmas
+      ctx.db.user.count({ where: { ...takingPart, ownedWishlist: { some: { season, purchases: { isNot: null } } } } }),
+      ctx.db.user.count({
+        where: { ...takingPart, id: { not: userId }, ownedWishlist: { none: { season, isActive: true } } },
+      }),
+      ctx.db.purchase.count({ where: { wishlistAssignment: { season } } }),
+      ctx.db.user.count({ where: { amazonWishlistUrl: { not: null }, profileCompleted: true } }),
       ctx.db.purchase.count(),
     ]);
     const live = org?.group.status === "ACTIVE";
-    const [totalLinksInWorkplace, totalLinksInTeam] = await Promise.all([
-      live ? ctx.db.user.count({ where: { ...withList, ...inGroup(org.group.id) } }) : undefined,
-      live && team
-        ? ctx.db.user.count({ where: { ...withList, ...inGroup(team.group.id) } })
-        : undefined,
+    const [inWorkplace, inTeam] = await Promise.all([
+      live ? ctx.db.user.count({ where: { ...takingPart, ...inGroup(org.group.id) } }) : undefined,
+      live && team ? ctx.db.user.count({ where: { ...takingPart, ...inGroup(team.group.id) } }) : undefined,
     ]);
-    return {
-      totalUsers,
-      totalLinks,
-      totalUnallocatedLinks,
-      totalGiftsSent,
-      totalLinksInWorkplace,
-      totalLinksInTeam,
-    };
+    return { season, members, gifted, giftsSent, notPickedUp, inWorkplace, inTeam, allYears: { members: allMembers, gifts: allGifts } };
   }),
 
   // Distribute initial 3 wishlists to current user

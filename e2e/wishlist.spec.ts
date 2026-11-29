@@ -40,6 +40,12 @@ test("member gets 3 wishlists and marks one as gifted", async ({
   await expect(page.getByRole("link", { name: /View Wishlist/ })).toHaveCount(
     3,
   );
+  // this Christmas's numbers, with all years as a footnote (28 Nov)
+  const stats = page.getByRole("region", { name: /^Christmas \d{4} so far$/ });
+  for (const label of ["taking part", "have had a gift", "gifts sent", "not yet picked up"]) {
+    await expect(stats.getByText(label, { exact: true })).toBeVisible();
+  }
+  await expect(stats.getByText(/^Christmas \d{4} so far\. All years: \d+ members, \d+ gifts sent\.$/)).toBeVisible();
   await settle(page);
   await snap(page, testInfo, "wishlist-assigned");
 

@@ -1,8 +1,7 @@
-# Christmas recap email (draft, 29 Nov 2026)
+# Christmas recap email (approved by the owner, 29 Nov 2026)
 
-Waiting for the owner's approval. Sending is off (`RECAP_APPROVED = false` in
-`src/server/email/reminders.ts`) until the owner approves this wording; then a
-PR turns it on.
+Approved as written on 29 Nov. Sending is on (`RECAP_APPROVED = true` in
+`src/server/email/reminders.ts`): it starts when gifting closes.
 
 **When:** once per member, from when gifting closes (6 January) for 14 days,
 08:00 to 21:00 UK, within the daily email limit. Only members who took part

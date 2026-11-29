@@ -2364,3 +2364,7 @@ that don't touch the data model. Known items to include:
   shareable wall image (card.png) stays text only. Still never a real name, an
   email or the gift. New test-only route `/api/test-auth/kudos-photos` gives a
   test thank-you photo links without uploading; spec `wall-of-kindness`.
+- **29 Nov (owner): recap wording approved; the recap is switched on.**
+  `RECAP_APPROVED = true`: it sends from when gifting closes (6 January), for
+  14 days. Spec `season-recap` updated (on by default; switching it off per
+  run still sends nothing).

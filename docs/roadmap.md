@@ -2357,3 +2357,10 @@ that don't touch the data model. Known items to include:
   group (workplace, community or friends) sees it; their thank-you lands in
   their group's feed. Workplaces awaiting approval still can't. Spec:
   `group-thanks` (a friends-only member sees the form).
+- **29 Nov (owner): the Wall of Kindness shows photos.** It showed text only:
+  Day 34 left photos out on purpose, but the public thank-you feed already
+  shows them under festive names. Each thank-you on the wall page now shows
+  up to 3 of its photos above the message, through our image proxy. The
+  shareable wall image (card.png) stays text only. Still never a real name, an
+  email or the gift. New test-only route `/api/test-auth/kudos-photos` gives a
+  test thank-you photo links without uploading; spec `wall-of-kindness`.

@@ -164,7 +164,7 @@ export function ShareSheet({
               : request.kind === "thanks"
                 ? "Share your thank-you, photos and all. Your Santa stays anonymous, and so does the card."
                 : request.kind === "wall"
-                  ? "Your group's thank-yous, under festive names: no real names, no gifts, no photos. The link stays live all season, so post it now and again as your recap."
+                  ? "Your group's thank-yous and their photos, under festive names: no real names, no gifts. The link stays live all season, so post it now and again as your recap."
                   : "This season's totals, rounded and never named. The link stays live, so it always shows the latest total."}
           </p>
 

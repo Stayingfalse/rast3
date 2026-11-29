@@ -42,7 +42,7 @@ export function WallCard({
         <CardTitle>Wall of Kindness</CardTitle>
         <CardDescription>
           Your group&apos;s thank-yous on one page and one picture, under
-          festive names: no real names, no gifts, no photos. Post it on
+          festive names, with their photos: no real names, no gifts. Post it on
           Discord, Slack or LinkedIn; it stays live all season, so share it
           again as your recap.
         </CardDescription>

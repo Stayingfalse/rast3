@@ -8,6 +8,7 @@ import {
   loginAs,
   settle,
   snap,
+  testHeaders,
   trackPageErrors,
 } from "./helpers";
 
@@ -115,6 +116,15 @@ test("only the group's organisers can make its wall", async ({ page, request }, 
   const later = await mutate(page.request, "kudos.createKudos", { message: msg("later", p), images: [] });
   expect(later.status()).toBe(200);
   state.laterId = ((await unwrap(later)) as { id: string }).id;
+  // with two photos (29 Nov: the wall shows them)
+  const photos = await page.request.post("/api/test-auth/kudos-photos", {
+    headers: testHeaders,
+    data: {
+      kudosId: state.laterId,
+      photos: ["https://e2.example.test/bucket/kudos/e2e-1.jpg", "https://e2.example.test/bucket/kudos/e2e-2.jpg"],
+    },
+  });
+  expect(await photos.json()).toEqual({ ok: true });
 
   // a member
   expect((await makeWall(page.request)).status()).toBe(403);
@@ -163,6 +173,10 @@ test("the public wall shows festive names, never real names, emails or hidden th
   const notes = page.getByRole("list", { name: "Thank-yous" });
   for (const what of ["ann", "bea", "later"]) await expect(notes.getByText(msg(what, p))).toBeVisible();
   await expect(page.getByText(msg("hidden", p))).toHaveCount(0);
+  // the "later" thank-you's photos, through our image proxy (29 Nov)
+  const later = notes.getByRole("listitem").filter({ hasText: msg("later", p) });
+  await expect(later.getByRole("img")).toHaveCount(2);
+  await expect(later.getByRole("img").first()).toHaveAttribute("src", "/api/images/kudos/e2e-1.jpg");
   await expect(notes.getByText(getChristmasIdentity(state.ann).name).first()).toBeVisible();
   await expect(notes.getByText(getChristmasIdentity(state.bea).name).first()).toBeVisible();
 

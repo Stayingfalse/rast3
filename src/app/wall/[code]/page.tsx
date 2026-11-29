@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ShareJoinFooter } from "~/app/_components/share/share-card-page";
 import { db } from "~/server/db";
 import { countShareView } from "~/server/share-cards";
+import { getProxyImageUrl } from "~/utils/image-utils";
 import { getPublicWall, wallPath } from "~/server/wall";
 
 type Props = { params: Promise<{ code: string }> };
@@ -33,8 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * Day 34: a group's Wall of Kindness, public. Festive names and messages
- * only: never a real name, an email, the gift, or a photo.
+ * Day 34: a group's Wall of Kindness, public. Festive names, messages and
+ * their photos (owner, 29 Nov): never a real name, an email or the gift.
  */
 export default async function Page({ params }: Props) {
   const { code } = await params;
@@ -80,6 +81,24 @@ export default async function Page({ params }: Props) {
         {wall.notes.map((n, i) => (
           <li key={i} className="label-stock flex flex-col overflow-hidden">
             <div className="airmail h-2.5" aria-hidden />
+            {n.photos.length > 0 && (
+              // one shape for every card: one photo fills it, two sit side by
+              // side, three are one large and two stacked
+              <div
+                className={`bg-night-deep grid aspect-[4/3] gap-0.5 ${n.photos.length === 1 ? "grid-cols-1" : n.photos.length === 2 ? "grid-cols-2" : "grid-cols-2 grid-rows-2"}`}
+              >
+                {n.photos.map((url, j) => (
+                  // eslint-disable-next-line @next/next/no-img-element -- stored thank-you photos, through our image proxy
+                  <img
+                    key={url}
+                    src={getProxyImageUrl(url)}
+                    alt={`Photo ${j + 1} with ${n.name}'s thank-you`}
+                    loading="lazy"
+                    className={`h-full min-h-0 w-full object-cover ${n.photos.length === 3 && j === 0 ? "row-span-2" : ""}`}
+                  />
+                ))}
+              </div>
+            )}
             <blockquote className="text-ink flex-1 p-5 pb-0 leading-relaxed break-words whitespace-pre-wrap">
               “{n.message}”
             </blockquote>

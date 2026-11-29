@@ -10,8 +10,9 @@ import { seasonRange, seasonYearOf } from "~/server/stamps";
 /**
  * Day 34: the Wall of Kindness. A group's thank-yous on one public page and
  * one image, for organisers to post on Discord, Slack or LinkedIn. Posters
- * appear under their festive names only: never a real name, an email, which
- * gift it was, or a photo. Hidden (moderated) thank-yous never appear.
+ * appear under their festive names only: never a real name, an email or which
+ * gift it was. Photos show, as they already do in the public thank-you feed
+ * (owner, 29 Nov). Hidden (moderated) thank-yous never appear.
  * It is live, so it works "so far" during the season and as the recap after.
  */
 
@@ -19,6 +20,17 @@ import { seasonRange, seasonYearOf } from "~/server/stamps";
 export const WALL_MIN_THANKS = 3;
 /** Thank-yous shown on the page, newest first. */
 const WALL_NOTES = 12;
+/** Photos shown per thank-you on the wall. */
+const WALL_PHOTOS = 3;
+
+const photosOf = (json: string | null) => {
+  try {
+    const parsed: unknown = JSON.parse(json ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((u): u is string => typeof u === "string" && u !== "") : [];
+  } catch {
+    return [];
+  }
+};
 
 export const wallKeyOf = (groupId: string) => `wall:${groupId}`;
 export const wallPath = (code: string) => `/wall/${code}`;
@@ -126,7 +138,7 @@ export interface PublicWall {
   thanks: string | null;
   gifts: string | null;
   /** Newest first: the message and the poster's festive name, nothing else */
-  notes: { name: string; message: string }[];
+  notes: { name: string; message: string; photos: string[] }[];
 }
 
 /**
@@ -164,8 +176,8 @@ export async function getPublicWall(
       where,
       orderBy: { createdAt: "desc" },
       take: WALL_NOTES,
-      // only what the wall shows: never the gift, photos or the poster's name
-      select: { userId: true, message: true },
+      // only what the wall shows: never the gift or the poster's name
+      select: { userId: true, message: true, images: true },
     }),
   ]);
   if (thanks < WALL_MIN_THANKS) return null;
@@ -178,6 +190,7 @@ export async function getPublicWall(
     notes: notes.map((n) => ({
       name: getChristmasIdentity(n.userId).name,
       message: n.message.trim(),
+      photos: photosOf(n.images).slice(0, WALL_PHOTOS),
     })),
   };
 }

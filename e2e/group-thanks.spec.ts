@@ -173,6 +173,8 @@ test("the home page's feed follows the group you're gifting in", async ({ page }
   const kudos = page.locator("#kudos-section");
   await expect(kudos.getByText(msg("books", p))).toBeVisible();
   await expect(kudos.getByText(msg("supper", p))).toHaveCount(0);
+  // no workplace, but in friends groups: she can still post a thank-you (29 Nov)
+  await expect(kudos.getByRole("heading", { name: "Say thank you" })).toBeVisible();
 
   await page.getByRole("tablist", { name: "Gifting in" }).getByRole("tab", { name: groups.supper.name }).click();
   await expect(feedTabs.getByRole("tab", { name: groups.supper.name })).toHaveAttribute("aria-selected", "true");

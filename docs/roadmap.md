@@ -2321,3 +2321,11 @@ that don't touch the data model. Known items to include:
   two deploys that day each started an extra run, so 6 landed in 15 minutes.
   Fixed: the sender skips problems it already emailed about, and a refused
   claim on `emailLog.create` logs as info ("Email already sent"), not error.
+- **29 Nov (owner): community and friends members couldn't post a thank-you
+  from the home page.** The "Say thank you" form above the thank-you feed
+  showed only for members of an approved workplace (`/api/kudos/allowed`),
+  so someone only in a Discord community or a friends group could thank only
+  through a specific gift, once it showed. Now any member of an approved
+  group (workplace, community or friends) sees it; their thank-you lands in
+  their group's feed. Workplaces awaiting approval still can't. Spec:
+  `group-thanks` (a friends-only member sees the form).

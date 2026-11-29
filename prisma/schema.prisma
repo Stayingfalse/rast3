@@ -406,6 +406,9 @@ enum EmailKind {
   /// 28 Nov: once a season, organisers of a group open for two days or more
   /// are asked whether they know another group (owner approved the wording)
   ORGANISER_REFERRAL
+  /// 29 Nov: once, when gifting closes: each member's own Christmas in
+  /// numbers (sent only once the owner approves the wording)
+  SEASON_RECAP
 }
 
 enum EmailStatus {

@@ -2321,3 +2321,22 @@ that don't touch the data model. Known items to include:
   two deploys that day each started an extra run, so 6 landed in 15 minutes.
   Fixed: the sender skips problems it already emailed about, and a refused
   claim on `emailLog.create` logs as info ("Email already sent"), not error.
+- **Nightly run, 29 Nov: the Christmas recap email, built and switched off**
+  (backlog "Year-in-review recap"). When gifting closes (6 January), each
+  member who took part hears their own year once: wishlists picked up, gifts
+  sent, gifts Santas sent them (only those old enough to show), thank-yous
+  posted, the site's rounded total, and "opens again in November". If they
+  received a gift and haven't thanked, the button is "Post a thank-you".
+  `SEASON_RECAP` (migration `20261129060000_season_recap`); 14 days from
+  close; the usual opt-out, quiet hours and daily limit. **Off until the owner
+  approves the wording** in `docs/marketing/season-recap.md`
+  (`RECAP_APPROVED`). Spec `season-recap.spec.ts`: nothing while open,
+  nothing before approval, one each after close; the mailbox spec opens its
+  links.
+  - Settings / Sign-in (the last admin page on the old look) is held until
+    after the season: it holds the Gmail sign-in that sends every email, and
+    e2e can't test Google's consent screen.
+  - **Waiting on the owner:** merge #123 (this Christmas's dashboard
+    numbers); approve the recap wording.
+  - **Next (nightly, 30 Nov):** the backlog item the owner picks; otherwise
+    check how the "join a group" and organiser emails did on their first days.

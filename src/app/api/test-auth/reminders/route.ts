@@ -35,6 +35,8 @@ const body = z.object({
   beforeOpening: z.array(z.string()).max(20).optional(),
   /** run as the hourly schedule does, with quiet hours (9 Nov) */
   quietHours: z.boolean().default(false),
+  /** send the Christmas recap even before the owner approves it (29 Nov) */
+  recap: z.boolean().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -71,6 +73,7 @@ export async function POST(req: NextRequest) {
         now: input.data.now ? new Date(input.data.now) : undefined,
         only,
         quietHours: input.data.quietHours,
+        recap: input.data.recap,
       })
     : null;
   const log = await db.emailLog.findMany({

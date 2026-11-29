@@ -2321,6 +2321,34 @@ that don't touch the data model. Known items to include:
   two deploys that day each started an extra run, so 6 landed in 15 minutes.
   Fixed: the sender skips problems it already emailed about, and a refused
   claim on `emailLog.create` logs as info ("Email already sent"), not error.
+- **28 Nov (owner): the workplace dashboard numbers count this Christmas.**
+  They counted every year, site-wide: "not yet picked up" read 114 because it
+  included last year's members who haven't come back (their lists are never
+  handed out). Now: taking part (checked in for this Christmas, new sign-ups
+  included), have had a gift, gifts sent, in your organisation, in your team,
+  not yet picked up, all this season; a footnote gives all years' members and
+  gifts. Checked: every pick-up (workplace first 3, more, other teams,
+  groups) only hands out lists checked in for this season; a new profile with
+  a wishlist checks in.
+- **Nightly run, 29 Nov: the Christmas recap email, built and switched off**
+  (backlog "Year-in-review recap"). When gifting closes (6 January), each
+  member who took part hears their own year once: wishlists picked up, gifts
+  sent, gifts Santas sent them (only those old enough to show), thank-yous
+  posted, the site's rounded total, and "opens again in November". If they
+  received a gift and haven't thanked, the button is "Post a thank-you".
+  `SEASON_RECAP` (migration `20261129060000_season_recap`); 14 days from
+  close; the usual opt-out, quiet hours and daily limit. **Off until the owner
+  approves the wording** in `docs/marketing/season-recap.md`
+  (`RECAP_APPROVED`). Spec `season-recap.spec.ts`: nothing while open,
+  nothing before approval, one each after close; the mailbox spec opens its
+  links.
+  - Settings / Sign-in (the last admin page on the old look) is held until
+    after the season: it holds the Gmail sign-in that sends every email, and
+    e2e can't test Google's consent screen.
+  - **Waiting on the owner:** merge #123 (this Christmas's dashboard
+    numbers); approve the recap wording.
+  - **Next (nightly, 30 Nov):** the backlog item the owner picks; otherwise
+    check how the "join a group" and organiser emails did on their first days.
 - **29 Nov (owner): community and friends members couldn't post a thank-you
   from the home page.** The "Say thank you" form above the thank-you feed
   showed only for members of an approved workplace (`/api/kudos/allowed`),

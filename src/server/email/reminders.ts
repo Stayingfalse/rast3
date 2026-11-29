@@ -7,7 +7,9 @@ import { TEST_EMAIL_DOMAIN } from "~/server/utils/test-auth";
 import { adminStatusEmails, organiserDriveEmails, organiserLiveEmails, organiserReferralEmails } from "./launch";
 import { counted, engagedThisSeason, isQuietHour, REMINDER_DAILY_LIMIT, type Send } from "./rules";
 import { lastError, sendOnce } from "./mailer";
-import { checkInNudge, giftCheckIn, newLists, noGroup, seasonOpen, wishlistProblem } from "./templates";
+import { checkInNudge, giftCheckIn, newLists, noGroup, seasonOpen, seasonRecap, wishlistProblem } from "./templates";
+import { roundForPublic } from "~/server/public-stats";
+import { showableBefore } from "~/server/gifts";
 
 /**
  * Reminder emails (22 Oct), run hourly (src/instrumentation.ts):
@@ -38,6 +40,13 @@ const GIFT_LATEST_DAYS = 14;
 const NEW_LISTS_EVERY_DAYS = 7;
 /** the "join a group" email waits this long after the profile (and wishlist) was saved */
 export const NO_GROUP_DAYS = 3;
+/**
+ * The Christmas recap (29 Nov): from when gifting closes, for this many days.
+ * Off until the owner approves the wording (docs/marketing/season-recap.md):
+ * then this becomes true in a PR.
+ */
+export const RECAP_APPROVED = false;
+const RECAP_DAYS = 14;
 /** per kind per run, to stay well inside SMTP sending limits */
 const BATCH = 100;
 /** failed sends in a row that stop a run (SMTP down or misconfigured); the next run retries */
@@ -62,6 +71,8 @@ export type ReminderRun = {
   wishlistProblems: number;
   /** 27 Nov: people with a wishlist but no group, told how to join or start one */
   noGroup: number;
+  /** 29 Nov: the Christmas recap when gifting closes */
+  recaps: number;
   /** quiet hours (9 Nov): only the site admins' status email went this run */
   quiet?: boolean;
 };
@@ -74,11 +85,14 @@ export async function runReminders(
     now = new Date(),
     only,
     quietHours = false,
+    recap = RECAP_APPROVED,
   }: {
     now?: Date;
     only?: Prisma.UserWhereInput;
     /** hold members' and organisers' emails outside 08:00–21:00 UK (the hourly schedule) */
     quietHours?: boolean;
+    /** send the Christmas recap (tests; otherwise RECAP_APPROVED) */
+    recap?: boolean;
   } = {},
 ): Promise<ReminderRun> {
   const w = await seasonWindow(db);
@@ -107,6 +121,7 @@ export async function runReminders(
     adminStatus: 0,
     wishlistProblems: 0,
     noGroup: 0,
+    recaps: 0,
   };
   let failures = 0;
   let sentToday = await db.emailLog.count({
@@ -270,7 +285,49 @@ export async function runReminders(
       if (went(r)) run.noGroup++;
     }
   }
+  if (recap) run.recaps = await sendRecaps(db, base, season, w, now, send, went);
   return run;
+}
+
+/**
+ * The Christmas recap (29 Nov): once gifting has closed, each member who took
+ * part this Christmas hears their own year in numbers, once. Gifts received
+ * count only those old enough to show (ARRIVAL_AFTER_DAYS), as on the site.
+ */
+async function sendRecaps(
+  db: PrismaClient,
+  base: Prisma.UserWhereInput,
+  season: number,
+  w: { closesAt: Date },
+  now: Date,
+  send: Send,
+  went: (r: Awaited<ReturnType<Send>>) => boolean,
+) {
+  if (now <= w.closesAt || now.getTime() > w.closesAt.getTime() + RECAP_DAYS * DAY) return 0;
+  const users = await db.user.findMany({
+    where: { ...base, emailLog: { none: { kind: "SEASON_RECAP", season, ...counted } } },
+    select: { id: true, email: true },
+    orderBy: { id: "asc" },
+    take: BATCH,
+  });
+  if (users.length === 0) return 0;
+  const siteGifts = roundForPublic(await db.purchase.count({ where: { wishlistAssignment: { season } } }));
+  let sent = 0;
+  for (const u of users) {
+    const [pickedUp, giftsSent, giftsReceived, thanksPosted] = await Promise.all([
+      db.wishlistAssignment.count({ where: { assignedUserId: u.id, season } }),
+      db.purchase.count({ where: { userId: u.id, wishlistAssignment: { season } } }),
+      db.purchase.count({
+        where: { purchasedAt: { lte: showableBefore(now) }, wishlistAssignment: { wishlistOwnerId: u.id, season } },
+      }),
+      db.kudos.count({ where: { userId: u.id, purchase: { wishlistAssignment: { season } } } }),
+    ]);
+    const r = await send(db, { id: u.id, email: u.email! }, "SEASON_RECAP", season, () =>
+      seasonRecap(u.id, season, { pickedUp, giftsSent, giftsReceived, thanksPosted, siteGifts }),
+    );
+    if (went(r)) sent++;
+  }
+  return sent;
 }
 
 /**

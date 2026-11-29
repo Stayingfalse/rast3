@@ -274,6 +274,49 @@ export const organiserLive = (
   });
 };
 
+export type RecapFigures = {
+  pickedUp: number;
+  giftsSent: number;
+  giftsReceived: number;
+  thanksPosted: number;
+  /** the site's gifts this Christmas, rounded as the home page rounds them; null under 10 */
+  siteGifts: string | null;
+};
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * 29 Nov (draft, waiting for the owner's approval of the wording): when
+ * gifting closes, each member's own Christmas in numbers, the site's
+ * rounded total, and when it opens again. Gifts received never say who.
+ */
+export const seasonRecap = (userId: string, season: number, f: RecapFigures) => {
+  const gave = f.giftsSent > 0;
+  const rows: [string, string][] = [
+    ["Wishlists you picked up", String(f.pickedUp)],
+    ["Gifts you sent", String(f.giftsSent)],
+    ["Gifts Santas sent you", String(f.giftsReceived)],
+    ["Thank-yous you posted", String(f.thanksPosted)],
+  ];
+  const thankLater = f.giftsReceived > 0 && f.thanksPosted === 0;
+  return render({
+    userId,
+    subject: `Your Christmas ${season} on Random Acts of Santa`,
+    kicker: `Christmas ${season}`,
+    heading: gave ? `Thank you, Santa` : "Thank you for joining in",
+    paragraphs: [
+      `Gifting has closed for Christmas ${season}. Here's your year on Random Acts of Santa.`,
+    ],
+    rows,
+    after: [
+      ...(f.siteGifts ? [`Together, Santas sent ${f.siteGifts} gifts this Christmas. ${gave ? `${plural(f.giftsSent, "of them was", "of them were")} yours.` : ""}`.trim()] : []),
+      ...(thankLater ? ["Has something arrived? You can still post a thank-you postcard for your Santa."] : []),
+      `Random Acts of Santa opens again in November ${season + 1}. Keep your wishlist handy.`,
+    ],
+    button: thankLater ? { label: "Post a thank-you", path: "/" } : { label: "Visit Random Acts of Santa", path: "/" },
+  });
+};
+
 /**
  * 28 Nov (owner approved the wording, docs/marketing/outreach-drafts.md §1):
  * once a season, a thank-you to each organiser and one small ask: do they

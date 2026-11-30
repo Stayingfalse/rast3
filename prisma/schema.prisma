@@ -409,6 +409,10 @@ enum EmailKind {
   /// 29 Nov: once, when gifting closes: each member's own Christmas in
   /// numbers (sent only once the owner approves the wording)
   SEASON_RECAP
+  /// 30 Nov: once, from 10 December, to Santas who have gifted: how many
+  /// people in their groups are still waiting for a first gift (sent only
+  /// once the owner approves the wording)
+  STILL_WAITING
 }
 
 enum EmailStatus {

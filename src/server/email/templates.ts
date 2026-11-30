@@ -274,6 +274,35 @@ export const organiserLive = (
   });
 };
 
+/**
+ * 30 Nov (draft, waiting for the owner's approval of the wording): from 10
+ * December, to Santas who have already gifted this Christmas: people in their
+ * groups still waiting for a first gift. Pick-ups hand out lists with the
+ * fewest gifts first, so their next one would be one of these.
+ */
+export const stillWaiting = (
+  userId: string,
+  season: number,
+  count: number,
+  groups: string[],
+  lastOrderAt: Date | null,
+) =>
+  render({
+    userId,
+    subject: count === 1 ? "Someone is still waiting for their first gift" : `${count} people are still waiting for their first gift`,
+    kicker: `Christmas ${season}`,
+    heading: "Fancy one more?",
+    paragraphs: [
+      "Thank you for the gifts you've sent this Christmas.",
+      `${count === 1 ? "One person" : `${count} people`} in ${and(groups.slice(0, 3))}${groups.length > 3 ? " and more" : ""} ${
+        count === 1 ? "hasn't" : "haven't"
+      } had a gift yet. If you can, pick up one more: wishlists with the fewest gifts are handed out first, so yours would be one of them.`,
+      ...(lastOrderAt ? [`For delivery before Christmas, order by ${day(lastOrderAt)}.`] : []),
+      "No pressure: there's no draw, and nobody keeps score.",
+    ],
+    button: { label: "Pick up one more", path: "/" },
+  });
+
 export type RecapFigures = {
   pickedUp: number;
   giftsSent: number;

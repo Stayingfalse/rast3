@@ -37,6 +37,9 @@ const body = z.object({
   quietHours: z.boolean().default(false),
   /** send the Christmas recap even before the owner approves it (29 Nov) */
   recap: z.boolean().optional(),
+  /** "still waiting" (30 Nov): send it, and from when (instead of 10 December) */
+  waiting: z.boolean().optional(),
+  waitingFrom: z.string().datetime().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -74,6 +77,8 @@ export async function POST(req: NextRequest) {
         only,
         quietHours: input.data.quietHours,
         recap: input.data.recap,
+        waiting: input.data.waiting,
+        waitingFrom: input.data.waitingFrom ? new Date(input.data.waitingFrom) : undefined,
       })
     : null;
   const log = await db.emailLog.findMany({

@@ -2364,3 +2364,19 @@ that don't touch the data model. Known items to include:
   shareable wall image (card.png) stays text only. Still never a real name, an
   email or the gift. New test-only route `/api/test-auth/kudos-photos` gives a
   test thank-you photo links without uploading; spec `wall-of-kindness`.
+- **Nightly run, 30 Nov: "still waiting" email, built and switched off**
+  (idea from 29 Nov). From 10 December until the last-order date, Santas who
+  have gifted this Christmas hear once how many people in their open groups
+  haven't had a gift yet; pick-ups hand out the fewest-gifted lists first, so
+  one more pick-up reaches them. `STILL_WAITING` (migration
+  `20261130060000_still_waiting`). **Off until the owner approves the wording**
+  in `docs/marketing/still-waiting.md` (`STILL_WAITING_APPROVED`). Spec
+  `still-waiting.spec.ts`; the mailbox spec opens its links.
+  - Checked: the "4 errors in 10 minutes" alert's cause is gone. All 29 prod
+    errors in the last two days were already-sent email claims, the last at
+    20:23 UTC on 28 Nov, before #122 deployed; none since.
+  - Only warnings and errors reach Better Stack, so the new emails' counts are
+    in Admin › Status, not the logs.
+  - **Waiting on the owner:** merge #127 (recap on); approve the "still
+    waiting" wording.
+  - **Next (nightly, 1 Dec):** the backlog item the owner picks.

@@ -7,7 +7,7 @@ import { TEST_EMAIL_DOMAIN } from "~/server/utils/test-auth";
 import { adminStatusEmails, organiserDriveEmails, organiserLiveEmails, organiserReferralEmails } from "./launch";
 import { counted, engagedThisSeason, isQuietHour, REMINDER_DAILY_LIMIT, type Send } from "./rules";
 import { lastError, sendOnce } from "./mailer";
-import { checkInNudge, giftCheckIn, newLists, noGroup, seasonOpen, seasonRecap, wishlistProblem } from "./templates";
+import { checkInNudge, giftCheckIn, newLists, noGroup, seasonOpen, seasonRecap, stillWaiting, wishlistProblem } from "./templates";
 import { roundForPublic } from "~/server/public-stats";
 import { showableBefore } from "~/server/gifts";
 
@@ -47,6 +47,13 @@ export const NO_GROUP_DAYS = 3;
  */
 export const RECAP_APPROVED = false;
 const RECAP_DAYS = 14;
+/**
+ * "Still waiting" (30 Nov): from 10 December until the last-order date (or
+ * gifting closes), once, to Santas who have gifted. Off until the owner
+ * approves the wording (docs/marketing/still-waiting.md).
+ */
+export const STILL_WAITING_APPROVED = false;
+const stillWaitingFrom = (season: number) => new Date(Date.UTC(season, 11, 10, 8));
 /** per kind per run, to stay well inside SMTP sending limits */
 const BATCH = 100;
 /** failed sends in a row that stop a run (SMTP down or misconfigured); the next run retries */
@@ -73,6 +80,8 @@ export type ReminderRun = {
   noGroup: number;
   /** 29 Nov: the Christmas recap when gifting closes */
   recaps: number;
+  /** 30 Nov: Santas told who's still waiting for a first gift */
+  stillWaiting: number;
   /** quiet hours (9 Nov): only the site admins' status email went this run */
   quiet?: boolean;
 };
@@ -86,6 +95,8 @@ export async function runReminders(
     only,
     quietHours = false,
     recap = RECAP_APPROVED,
+    waiting = STILL_WAITING_APPROVED,
+    waitingFrom,
   }: {
     now?: Date;
     only?: Prisma.UserWhereInput;
@@ -93,6 +104,10 @@ export async function runReminders(
     quietHours?: boolean;
     /** send the Christmas recap (tests; otherwise RECAP_APPROVED) */
     recap?: boolean;
+    /** send "still waiting" (tests; otherwise STILL_WAITING_APPROVED) */
+    waiting?: boolean;
+    /** when "still waiting" starts (tests; otherwise 10 December) */
+    waitingFrom?: Date;
   } = {},
 ): Promise<ReminderRun> {
   const w = await seasonWindow(db);
@@ -122,6 +137,7 @@ export async function runReminders(
     wishlistProblems: 0,
     noGroup: 0,
     recaps: 0,
+    stillWaiting: 0,
   };
   let failures = 0;
   let sentToday = await db.emailLog.count({
@@ -286,7 +302,65 @@ export async function runReminders(
     }
   }
   if (recap) run.recaps = await sendRecaps(db, base, season, w, now, send, went);
+  if (waiting) run.stillWaiting = await sendStillWaiting(db, base, w, now, waitingFrom ?? stillWaitingFrom(season), send, went);
   return run;
+}
+
+/**
+ * "Still waiting" (30 Nov): Santas who have gifted this Christmas hear, once,
+ * how many people in their open groups haven't had a gift yet (themselves
+ * left out). Nothing if nobody is waiting.
+ */
+async function sendStillWaiting(
+  db: PrismaClient,
+  base: Prisma.UserWhereInput,
+  w: { year: number; opensAt: Date; closesAt: Date; lastOrderAt: Date | null },
+  now: Date,
+  from: Date,
+  send: Send,
+  went: (r: Awaited<ReturnType<Send>>) => boolean,
+) {
+  const season = w.year;
+  const until = w.lastOrderAt && w.lastOrderAt < w.closesAt ? w.lastOrderAt : w.closesAt;
+  if (now < from || now > until) return 0;
+  const santas = await db.user.findMany({
+    where: {
+      ...base,
+      purchases: { some: { wishlistAssignment: { season } } },
+      emailLog: { none: { kind: "STILL_WAITING", season, ...counted } },
+    },
+    select: {
+      id: true,
+      email: true,
+      memberships: {
+        where: { group: { AND: [{ status: "ACTIVE", kind: { not: "TEAM" } }, openNowWhere(w, now)] } },
+        select: { group: { select: { id: true, name: true } } },
+      },
+    },
+    orderBy: { id: "asc" },
+    take: BATCH,
+  });
+  let sent = 0;
+  for (const u of santas) {
+    const groups = u.memberships.map((m) => m.group);
+    if (groups.length === 0) continue;
+    const waitingCount = await db.user.count({
+      where: {
+        id: { not: u.id },
+        profileCompleted: true,
+        amazonWishlistUrl: { not: null },
+        seasonCheckIns: { some: { season } },
+        memberships: { some: { groupId: { in: groups.map((g) => g.id) } } },
+        ownedWishlist: { none: { season, purchases: { isNot: null } } },
+      },
+    });
+    if (waitingCount === 0) continue;
+    const r = await send(db, { id: u.id, email: u.email! }, "STILL_WAITING", season, () =>
+      stillWaiting(u.id, season, waitingCount, groups.map((g) => g.name), w.lastOrderAt),
+    );
+    if (went(r)) sent++;
+  }
+  return sent;
 }
 
 /**

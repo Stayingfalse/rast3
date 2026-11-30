@@ -2387,3 +2387,8 @@ that don't touch the data model. Known items to include:
 - **30 Nov (owner): "still waiting" wording approved and switched on**
   (`STILL_WAITING_APPROVED = true`, in #128): it starts on 10 December.
   Merged #127, so the recap is on too (from 6 January).
+  - Dev e2e caught the wall test's made-up photo links leaking into the
+    home page's site-wide feed (a 500 from `/_next/image` in the regression
+    spec). Fixed: the photo proxy answers 404 for a photo that isn't in
+    storage (it was a 500 with an error log), and the wall test sets the
+    links only while it checks the wall.

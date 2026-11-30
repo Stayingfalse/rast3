@@ -42,17 +42,16 @@ const NEW_LISTS_EVERY_DAYS = 7;
 export const NO_GROUP_DAYS = 3;
 /**
  * The Christmas recap (29 Nov): from when gifting closes, for this many days.
- * Off until the owner approves the wording (docs/marketing/season-recap.md):
- * then this becomes true in a PR.
+ * The owner approved the wording on 29 Nov (docs/marketing/season-recap.md).
  */
-export const RECAP_APPROVED = false;
+export const RECAP_APPROVED = true;
 const RECAP_DAYS = 14;
 /**
  * "Still waiting" (30 Nov): from 10 December until the last-order date (or
- * gifting closes), once, to Santas who have gifted. Off until the owner
- * approves the wording (docs/marketing/still-waiting.md).
+ * gifting closes), once, to Santas who have gifted. The owner approved the
+ * wording on 30 Nov (docs/marketing/still-waiting.md).
  */
-export const STILL_WAITING_APPROVED = false;
+export const STILL_WAITING_APPROVED = true;
 const stillWaitingFrom = (season: number) => new Date(Date.UTC(season, 11, 10, 8));
 /** per kind per run, to stay well inside SMTP sending limits */
 const BATCH = 100;

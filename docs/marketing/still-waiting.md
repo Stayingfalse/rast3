@@ -1,8 +1,7 @@
-# "Still waiting" email (draft, 30 Nov 2026)
+# "Still waiting" email (approved by the owner, 30 Nov 2026)
 
-Waiting for the owner's approval. Sending is off (`STILL_WAITING_APPROVED =
-false` in `src/server/email/reminders.ts`) until the owner approves this
-wording; then a PR turns it on.
+Approved as written on 30 Nov. Sending is on (`STILL_WAITING_APPROVED = true`
+in `src/server/email/reminders.ts`): it starts on 10 December.
 
 **Who:** members who have sent at least one gift this Christmas, and only if
 someone in their open groups (workplace, community or friends) hasn't had a

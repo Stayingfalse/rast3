@@ -10,8 +10,8 @@ import {
 
 /**
  * The Christmas recap (29 Nov): once gifting closes, each member who took
- * part hears their own year in numbers, once. It stays off until the owner
- * approves the wording (RECAP_APPROVED); tests turn it on per run.
+ * part hears their own year in numbers, once. The owner approved the
+ * wording on 29 Nov (RECAP_APPROVED); tests can still switch it off per run.
  */
 test.skip(!hasTestLogin, "E2E_TEST_LOGIN_SECRET not set");
 test.describe.configure({ mode: "serial" });
@@ -118,7 +118,7 @@ test("set up: a friends group where one member gifts the other", async ({
   expect(marked.status(), await marked.text()).toBe(200);
 });
 
-test("after gifting closes, each member gets one recap; not before approval", async ({
+test("after gifting closes, each member gets one recap; none while switched off", async ({
   page,
 }, testInfo) => {
   const p = testInfo.project.name;
@@ -130,15 +130,15 @@ test("after gifting closes, each member gets one recap; not before approval", as
 
   // still open: nothing
   expect(recaps((await run(page.request, { recap: true })).log, p)).toEqual([]);
-  // closed, but the wording isn't approved yet: nothing
-  expect(recaps((await run(page.request, { now: closed })).log, p)).toEqual([]);
-  // closed and turned on: both members, once
+  // closed, but switched off: nothing
+  expect(recaps((await run(page.request, { now: closed, recap: false })).log, p)).toEqual([]);
+  // closed (approved 29 Nov, so on by default): both members, once
   const both = [who("owner", p), who("santa", p)];
   expect(
-    recaps((await run(page.request, { now: closed, recap: true })).log, p),
+    recaps((await run(page.request, { now: closed })).log, p),
   ).toEqual(both);
   expect(
-    recaps((await run(page.request, { now: closed, recap: true })).log, p),
+    recaps((await run(page.request, { now: closed })).log, p),
   ).toEqual(both);
 });
 

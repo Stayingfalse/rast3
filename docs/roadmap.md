@@ -2364,6 +2364,10 @@ that don't touch the data model. Known items to include:
   shareable wall image (card.png) stays text only. Still never a real name, an
   email or the gift. New test-only route `/api/test-auth/kudos-photos` gives a
   test thank-you photo links without uploading; spec `wall-of-kindness`.
+- **29 Nov (owner): recap wording approved; the recap is switched on.**
+  `RECAP_APPROVED = true`: it sends from when gifting closes (6 January), for
+  14 days. Spec `season-recap` updated (on by default; switching it off per
+  run still sends nothing).
 - **Nightly run, 30 Nov: "still waiting" email, built and switched off**
   (idea from 29 Nov). From 10 December until the last-order date, Santas who
   have gifted this Christmas hear once how many people in their open groups
@@ -2380,3 +2384,6 @@ that don't touch the data model. Known items to include:
   - **Waiting on the owner:** merge #127 (recap on); approve the "still
     waiting" wording.
   - **Next (nightly, 1 Dec):** the backlog item the owner picks.
+- **30 Nov (owner): "still waiting" wording approved and switched on**
+  (`STILL_WAITING_APPROVED = true`, in #128): it starts on 10 December.
+  Merged #127, so the recap is on too (from 6 January).

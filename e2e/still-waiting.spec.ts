@@ -10,9 +10,9 @@ import {
 
 /**
  * "Still waiting" (30 Nov): from 10 December, Santas who have gifted hear,
- * once, how many people in their groups haven't had a gift yet. Off until the
- * owner approves the wording (STILL_WAITING_APPROVED); tests switch it on and
- * move its start date per run.
+ * once, how many people in their groups haven't had a gift yet. The owner
+ * approved the wording on 30 Nov (STILL_WAITING_APPROVED); tests can switch
+ * it off and move its start date per run.
  */
 test.skip(!hasTestLogin, "E2E_TEST_LOGIN_SECRET not set");
 test.describe.configure({ mode: "serial" });
@@ -127,7 +127,7 @@ test("only Santas who have gifted hear, once, while others wait", async ({
   const started = new Date(Date.now() - 3600_000).toISOString();
   const later = new Date(Date.now() + 3600_000).toISOString();
   // switched off, or not started yet: nothing
-  expect(await waiting(page.request, p, { waitingFrom: started })).toEqual([]);
+  expect(await waiting(page.request, p, { waiting: false, waitingFrom: started })).toEqual([]);
   expect(
     await waiting(page.request, p, { waiting: true, waitingFrom: later }),
   ).toEqual([]);

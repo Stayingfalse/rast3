@@ -2384,3 +2384,6 @@ that don't touch the data model. Known items to include:
   - **Waiting on the owner:** merge #127 (recap on); approve the "still
     waiting" wording.
   - **Next (nightly, 1 Dec):** the backlog item the owner picks.
+- **30 Nov (owner): "still waiting" wording approved and switched on**
+  (`STILL_WAITING_APPROVED = true`, in #128): it starts on 10 December.
+  Merged #127, so the recap is on too (from 6 January).

@@ -2368,3 +2368,27 @@ that don't touch the data model. Known items to include:
   `RECAP_APPROVED = true`: it sends from when gifting closes (6 January), for
   14 days. Spec `season-recap` updated (on by default; switching it off per
   run still sends nothing).
+- **Nightly run, 30 Nov: "still waiting" email, built and switched off**
+  (idea from 29 Nov). From 10 December until the last-order date, Santas who
+  have gifted this Christmas hear once how many people in their open groups
+  haven't had a gift yet; pick-ups hand out the fewest-gifted lists first, so
+  one more pick-up reaches them. `STILL_WAITING` (migration
+  `20261130060000_still_waiting`). **Off until the owner approves the wording**
+  in `docs/marketing/still-waiting.md` (`STILL_WAITING_APPROVED`). Spec
+  `still-waiting.spec.ts`; the mailbox spec opens its links.
+  - Checked: the "4 errors in 10 minutes" alert's cause is gone. All 29 prod
+    errors in the last two days were already-sent email claims, the last at
+    20:23 UTC on 28 Nov, before #122 deployed; none since.
+  - Only warnings and errors reach Better Stack, so the new emails' counts are
+    in Admin › Status, not the logs.
+  - **Waiting on the owner:** merge #127 (recap on); approve the "still
+    waiting" wording.
+  - **Next (nightly, 1 Dec):** the backlog item the owner picks.
+- **30 Nov (owner): "still waiting" wording approved and switched on**
+  (`STILL_WAITING_APPROVED = true`, in #128): it starts on 10 December.
+  Merged #127, so the recap is on too (from 6 January).
+  - Dev e2e caught the wall test's made-up photo links leaking into the
+    home page's site-wide feed (a 500 from `/_next/image` in the regression
+    spec). Fixed: the photo proxy answers 404 for a photo that isn't in
+    storage (it was a 500 with an error log), and the wall test sets the
+    links only while it checks the wall.

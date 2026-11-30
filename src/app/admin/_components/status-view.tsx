@@ -35,6 +35,7 @@ const KIND = {
   NO_GROUP: "No group yet",
   ORGANISER_REFERRAL: "Organisers: know another group?",
   SEASON_RECAP: "Christmas recap",
+  STILL_WAITING: "Still waiting for a gift",
 } as const;
 
 const PHASE = { before: "Not open yet", open: "Gifting open", after: "Closed" } as const;

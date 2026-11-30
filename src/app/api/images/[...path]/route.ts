@@ -51,7 +51,15 @@ export async function GET(
     headers.set("Cache-Control", "public, max-age=31536000, immutable"); // Cache for 1 year
     headers.set("ETag", response.ETag ?? "");
     headers.set("Content-Length", buffer.length.toString());    return new NextResponse(buffer, { headers });
-  } catch (error) {    logger.error({
+  } catch (error) {
+    // a photo that's gone (deleted with its thank-you, or never uploaded):
+    // not found, not a server error (30 Nov)
+    const missing =
+      error instanceof Error &&
+      (error.name === "NoSuchKey" ||
+        (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404);
+    if (missing) return new NextResponse("Image not found", { status: 404 });
+    logger.error({
       error: error instanceof Error ? error.message : String(error),
       imagePath: (await params).path.join("/"),
       bucket: process.env.E2_BUCKET

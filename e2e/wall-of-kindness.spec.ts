@@ -33,6 +33,16 @@ const who = (name: string, p: string) => `wall-${name}-${p}@${E}`;
 const SURNAME = "Kindlywall";
 const msg = (what: string, p: string) => `E2E wall ${what} thank-you ${p}`;
 const state = { groupId: "", code: "", label: "", ann: "", bea: "", hiddenId: "", laterId: "" };
+/**
+ * Gives a thank-you photo links, or takes them away (29 Nov: the wall shows
+ * photos). They point at nothing, so they're only set for the moment the wall
+ * is checked: the site-wide feed on other tests' pages would try to load them.
+ */
+const setPhotos = async (r: APIRequestContext, kudosId: string, photos: string[]) => {
+  const res = await r.post("/api/test-auth/kudos-photos", { headers: testHeaders, data: { kudosId, photos } });
+  expect(await res.json()).toEqual({ ok: true });
+};
+
 const makeWall = (r: APIRequestContext) =>
   mutate(r, "share.create", { kind: "wall", groupId: state.groupId, label: state.label });
 
@@ -116,15 +126,6 @@ test("only the group's organisers can make its wall", async ({ page, request }, 
   const later = await mutate(page.request, "kudos.createKudos", { message: msg("later", p), images: [] });
   expect(later.status()).toBe(200);
   state.laterId = ((await unwrap(later)) as { id: string }).id;
-  // with two photos (29 Nov: the wall shows them)
-  const photos = await page.request.post("/api/test-auth/kudos-photos", {
-    headers: testHeaders,
-    data: {
-      kudosId: state.laterId,
-      photos: ["https://e2.example.test/bucket/kudos/e2e-1.jpg", "https://e2.example.test/bucket/kudos/e2e-2.jpg"],
-    },
-  });
-  expect(await photos.json()).toEqual({ ok: true });
 
   // a member
   expect((await makeWall(page.request)).status()).toBe(403);
@@ -166,6 +167,12 @@ test("the public wall shows festive names, never real names, emails or hidden th
   const errors = trackPageErrors(page);
   const p = testInfo.project.name;
   await page.context().clearCookies();
+  await setPhotos(request, state.laterId, [
+    "https://e2.example.test/bucket/kudos/e2e-1.jpg",
+    "https://e2.example.test/bucket/kudos/e2e-2.jpg",
+  ]);
+  // block the made-up photos in this page: they point at nothing
+  await page.route("**/api/images/**", (r) => r.fulfill({ status: 204 }));
   const res = await page.goto(`/wall/${state.code}`);
   expect(res?.status()).toBe(200);
 
@@ -177,6 +184,7 @@ test("the public wall shows festive names, never real names, emails or hidden th
   const later = notes.getByRole("listitem").filter({ hasText: msg("later", p) });
   await expect(later.getByRole("img")).toHaveCount(2);
   await expect(later.getByRole("img").first()).toHaveAttribute("src", "/api/images/kudos/e2e-1.jpg");
+  await setPhotos(request, state.laterId, []);
   await expect(notes.getByText(getChristmasIdentity(state.ann).name).first()).toBeVisible();
   await expect(notes.getByText(getChristmasIdentity(state.bea).name).first()).toBeVisible();
 

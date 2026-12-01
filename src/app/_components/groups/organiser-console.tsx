@@ -223,7 +223,7 @@ function StillWaiting({ g }: { g: Console }) {
             id="waiting-message"
             readOnly
             value={message}
-            rows={4}
+            rows={5}
             className="border-input text-foreground rounded-label w-full border bg-white p-3"
           />
         </Field>

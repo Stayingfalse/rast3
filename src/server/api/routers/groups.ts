@@ -763,11 +763,22 @@ export const groupsRouter = createTRPCRouter({
         group.kind === "ORG"
           ? { assignedUserId: { in: memberIds }, season }
           : { groupId: group.id };
-      const [checkedInCount, pickedToday, giftedToday] = await Promise.all([
+      const [checkedInCount, pickedToday, giftedToday, waiting] = await Promise.all([
         ctx.db.seasonCheckIn.count({ where: { season, userId: { in: memberIds } } }),
         ctx.db.wishlistAssignment.count({ where: { ...ofThisGroup, assignedAt: { gte: dayStart } } }),
         ctx.db.purchase.count({
           where: { purchasedAt: { gte: dayStart }, wishlistAssignment: ofThisGroup },
+        }),
+        // 1 Dec: members taking part this Christmas whose list hasn't had a
+        // gift yet (from anyone, in any group): the organiser can nudge
+        ctx.db.user.count({
+          where: {
+            id: { in: memberIds },
+            profileCompleted: true,
+            amazonWishlistUrl: { not: null },
+            seasonCheckIns: { some: { season } },
+            ownedWishlist: { none: { season, purchases: { isNot: null } } },
+          },
         }),
       ]);
       return {
@@ -790,6 +801,8 @@ export const groupsRouter = createTRPCRouter({
         stats: {
           members: members.length,
           checkedIn: checkedInCount,
+          /** taking part this Christmas, no gift yet (1 Dec) */
+          waiting,
           today: {
             joined: members.filter((m) => m.joinedAt >= dayStart).length,
             picked: pickedToday,

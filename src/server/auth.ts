@@ -1,6 +1,7 @@
 import { DISCORD_SCOPES, saveDiscordTokens } from "~/server/discord";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { withSessionRetry } from "~/server/utils/write-conflict";
+import { withReusableSignInLinks } from "~/server/sign-in-links";
 import NextAuth, { type DefaultSession } from "next-auth";
 import { cache } from "react";
 import { touchLastSeen } from "~/server/account";
@@ -202,7 +203,7 @@ if (process.env.EMAIL_SERVER_HOST) {
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: withSessionRetry(PrismaAdapter(db)),
+  adapter: withReusableSignInLinks(withSessionRetry(PrismaAdapter(db)), db),
   providers,
   pages: {
     verifyRequest: "/auth/verify-request", // Custom verify-request page

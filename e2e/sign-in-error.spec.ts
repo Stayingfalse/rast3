@@ -10,7 +10,7 @@ test("a used sign-in link says what happened and offers a new one", async ({ pag
   const errors = trackPageErrors(page);
   await page.goto("/auth/error?error=Verification");
   await expect(page.getByRole("heading", { name: "This sign-in link has already been used" })).toBeVisible();
-  await expect(page.getByText("Each link works once, within 24 hours")).toBeVisible();
+  await expect(page.getByText("Each link works for 24 hours, and for 10 minutes after you first use it")).toBeVisible();
   await settle(page);
   await snap(page, testInfo, "sign-in-error-used-link");
   await page.getByRole("button", { name: "Get a new sign-in link" }).click();

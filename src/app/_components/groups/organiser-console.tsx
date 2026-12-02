@@ -42,7 +42,7 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
-import { driveMessage, inviteLink, inviteMessage, launchMessage } from "~/lib/invite-message";
+import { driveMessage, inviteLink, inviteMessage, launchMessage, stillWaitingMessage } from "~/lib/invite-message";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { WallCard } from "../share/wall-card";
 import { BannersCard } from "./banners-card";
@@ -140,6 +140,8 @@ export function OrganiserConsole({ groupId }: { groupId: string }) {
         <TodayLine g={g} updatedAt={dataUpdatedAt} />
       </header>
 
+      {g.launch.open && g.stats.waiting > 0 && <StillWaiting g={g} />}
+
       <WallCard groupId={g.id} groupName={g.name} />
 
       <Tabs defaultValue="members" className="w-full">
@@ -184,6 +186,52 @@ function TodayLine({ g, updatedAt }: { g: Console; updatedAt: number }) {
       <span className="text-frost tabular-nums">{parts.join(" · ")}</span>
       {time && <span className="tabular-nums">(updated {time})</span>}
     </p>
+  );
+}
+
+/**
+ * Still waiting (1 Dec): once gifting is open, members taking part who
+ * haven't had a gift yet, and a message for the group's chat. It reaches
+ * people who stopped the reminder emails. Counts only, never names.
+ */
+function StillWaiting({ g }: { g: Console }) {
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(window.location.origin), []);
+  const message = stillWaitingMessage(g, origin, g.stats.waiting);
+  const copy = async () => {
+    await navigator.clipboard.writeText(message);
+    toast.success("Message copied");
+  };
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          {g.stats.waiting === 1
+            ? "1 member is still waiting for a first gift"
+            : `${g.stats.waiting} members are still waiting for a first gift`}
+        </CardTitle>
+        <CardDescription>
+          They&apos;re taking part this Christmas, and nobody has sent them anything yet. A nudge
+          in your group&apos;s chat often does it: pick-ups hand out the lists with the fewest gifts
+          first.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <Field>
+          <FieldLabel htmlFor="waiting-message">Message for your group&apos;s chat</FieldLabel>
+          <textarea
+            id="waiting-message"
+            readOnly
+            value={message}
+            rows={5}
+            className="border-input text-foreground rounded-label w-full border bg-white p-3"
+          />
+        </Field>
+        <Button type="button" className="self-start" onClick={() => void copy()}>
+          Copy message
+        </Button>
+      </CardContent>
+    </Card>
   );
 }
 

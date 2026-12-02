@@ -75,3 +75,18 @@ export function driveMessage(g: InviteGroup, origin: string, opensOn: string) {
   ].join("\n");
 }
 
+
+/**
+ * Still waiting (1 Dec): for organisers to post in the group's chat once
+ * gifting is open, when members are still waiting for a first gift.
+ * Pick-ups hand out the fewest-gifted wishlists first, so one more reaches
+ * them. Never names anyone.
+ */
+export function stillWaitingMessage(g: InviteGroup, origin: string, waiting: number) {
+  const who = waiting === 1 ? "1 of us is" : `${waiting} of us are`;
+  return [
+    `🎁 ${who} still waiting for a first gift on Random Acts of Santa.`,
+    `Fancy picking up one more? Wishlists with the fewest gifts are handed out first, so yours would reach one of them.`,
+    `No draw, no pressure: ${origin}`,
+  ].join("\n");
+}

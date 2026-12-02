@@ -350,7 +350,11 @@ export async function createDynamicAuthConfig(): Promise<NextAuthConfig> {
         // without one: the member's side, shown on /auth/error (24 Nov), so
         // a warning, not an error that counts towards the alert
         const type = (error as { type?: string }).type;
-        const theirs = type === "Verification" || type === "UnknownAction";
+        // (1 Dec) and our own sign-in email limit doing its job
+        const theirs =
+          type === "Verification" ||
+          type === "UnknownAction" ||
+          `${JSON.stringify(errorDetail(error))} ${error.message}`.includes("Too many sign-in emails");
         (theirs ? logger.warn.bind(logger) : logger.error.bind(logger))(
           { detail: clean(errorDetail(error)) },
           `Auth.js ${theirs ? "warning" : "error"}: ${error.message || error.name}`,

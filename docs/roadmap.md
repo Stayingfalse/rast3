@@ -2407,4 +2407,15 @@ that don't touch the data model. Known items to include:
     a few minutes after its first use (a security trade-off, the owner's
     call).
   - **Next (nightly, 2 Dec):** the owner's choice on reusable sign-in links;
+- **Nightly run, 2 Dec: a used sign-in link no longer stops someone already
+  signed in.** "Sign-in link already used" ran at about a dozen a day for a
+  second day, in bursts. Some of those are people opening the same link again
+  in the browser it already signed in: they're in, so `/auth/error` now sends
+  them straight home instead. No change to how links work (each still works
+  once); reusable links stay the owner's call. Spec: `sign-in-error`.
+  - Small fix: the sign-in window no longer asks authjs.dev for an email icon
+    it doesn't have (a 404 and a warning each time); ours is built in.
+  - **Waiting on the owner:** merge #129 (organiser "still waiting" card);
+    yes or no to reusable sign-in links.
+  - **Next (nightly, 3 Dec):** reusable sign-in links if the owner says yes;
     otherwise the backlog item the owner picks.

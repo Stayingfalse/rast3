@@ -85,6 +85,9 @@ const genericFallback = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24
 </svg>`;
 
 async function fetchExternalIcon(provider: string): Promise<{ data: Buffer; contentType: string } | null> {
+  // authjs.dev has no icon for the email providers (a 404 and a warning each
+  // time, 1 Dec): ours is built in
+  if (provider === "email" || provider === "nodemailer") return null;
   try {
     const url = `https://authjs.dev/img/providers/${provider}.svg`;
     const response = await fetch(url, {

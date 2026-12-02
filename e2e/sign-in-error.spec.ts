@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { settle, snap, trackPageErrors } from "./helpers";
+import { deleteTestUsers, E2E_DOMAIN, hasTestLogin, loginAs, settle, snap, trackPageErrors } from "./helpers";
 
 /**
  * A failed sign-in lands on our own page (24 Nov), not Auth.js's unbranded
@@ -50,4 +50,20 @@ test("too many sign-in requests gets its own message", async ({ page }) => {
   await page.goto("/auth/error?error=TooManyRequests");
   await expect(page.getByRole("heading", { name: "Too many sign-in links asked for" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in another way" })).toBeVisible();
+});
+
+test.afterAll(async ({ playwright }, testInfo) => {
+  if (!hasTestLogin) return;
+  const { baseURL, proxy } = testInfo.project.use;
+  const request = await playwright.request.newContext({ baseURL, proxy });
+  await deleteTestUsers(request);
+  await request.dispose();
+});
+
+test("someone already signed in who opens a used link again goes straight in (1 Dec)", async ({ page }) => {
+  test.skip(!hasTestLogin, "E2E_TEST_LOGIN_SECRET not set");
+  await loginAs(page, { email: `used-link-${test.info().project.name}@${E2E_DOMAIN}` });
+  await page.goto("/auth/error?error=Verification");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { name: "This sign-in link has already been used" })).toHaveCount(0);
 });

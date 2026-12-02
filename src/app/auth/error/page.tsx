@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import { auth } from "~/server/auth";
 
 import { SignInAgain } from "./sign-in-again";
 
@@ -44,6 +47,9 @@ const FALLBACK = {
 
 export default async function SignInErrorPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
+  // a link opened again in the browser it already signed in (1 Dec: about a
+  // dozen "already used" a day, in bursts): they're in, so no error page
+  if (error === "Verification" && (await auth())?.user) redirect("/");
   const m = (error ? MESSAGES[error] : undefined) ?? FALLBACK;
   return (
     <div className="flex w-full items-center justify-center">

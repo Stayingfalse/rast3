@@ -2392,6 +2392,21 @@ that don't touch the data model. Known items to include:
     spec). Fixed: the photo proxy answers 404 for a photo that isn't in
     storage (it was a 500 with an error log), and the wall test sets the
     links only while it checks the wall.
+- **Nightly run, 1 Dec: "still waiting" on the organiser console** (idea from
+  30 Nov). Once a group is open, its console shows how many members taking
+  part this Christmas haven't had a gift yet, with a message for the group's
+  chat ("2 of us are still waiting for a first gift… wishlists with the
+  fewest gifts are handed out first"). Counts only, never names. It reaches
+  members who stopped the reminder emails. Spec: `organiser-console`.
+  - Small fix: "Too many sign-in emails" (our own limit doing its job) logs
+    as a warning, not an error that counts towards the alert.
+  - **For the owner:** 13 "sign-in link already used" in 24 hours (about 2 a
+    day before), in two bursts (10:42–10:48 and 19:41–20:17 UTC on 30 Nov),
+    the second ending at the per-address email limit: people opening an old
+    link again and again. Option: let a sign-in link work more than once for
+    a few minutes after its first use (a security trade-off, the owner's
+    call).
+  - **Next (nightly, 2 Dec):** the owner's choice on reusable sign-in links;
 - **Nightly run, 2 Dec: a used sign-in link no longer stops someone already
   signed in.** "Sign-in link already used" ran at about a dozen a day for a
   second day, in bursts. Some of those are people opening the same link again

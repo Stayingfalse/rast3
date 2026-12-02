@@ -130,3 +130,34 @@ test("community organisers don't see members' emails either (owner, 27 Oct)", as
   expect(members).toHaveLength(2);
   expect(members.every((m) => m.email === null)).toBe(true);
 });
+
+test("once the group is open, the organiser sees who's still waiting for a first gift (1 Dec)", async ({ page }, testInfo) => {
+  const errors = trackPageErrors(page);
+  const p = testInfo.project.name;
+  // (an earlier test removed Gus) Wren joins with a wishlist, which checks
+  // her in for Christmas; nobody has gifted it yet
+  await loginAs(page, { email: `wren-${p}@${E}` });
+  expect(
+    (
+      await mutate(page.request, "profile.saveProfile", {
+        over16: true,
+        firstName: "Wren",
+        lastName: "Waiting",
+        amazonWishlistUrl: "https://www.amazon.co.uk/hz/wishlist/ls/E2ECONSOLE01",
+      })
+    ).status(),
+  ).toBe(200);
+  expect((await mutate(page.request, "groups.join", { code })).status()).toBe(200);
+  await loginAs(page, { email: `console-site-${p}@${E}`, adminLevel: "SITE" });
+  expect((await mutate(page.request, "admin.setOpenEarly", { groupId, open: true })).status()).toBe(200);
+
+  await loginAs(page, { email: `host-${p}@${E}` });
+  await page.goto(`/groups/${groupId}/manage`);
+  await expect(page.getByText("1 member is still waiting for a first gift")).toBeVisible();
+  const message = page.getByLabel("Message for your group's chat");
+  await expect(message).toHaveValue(/1 of us is still waiting for a first gift/);
+  await expect(message).not.toHaveValue(/Wren/);
+  await settle(page);
+  await snap(page, testInfo, "console-still-waiting");
+  expect(errors).toEqual([]);
+});

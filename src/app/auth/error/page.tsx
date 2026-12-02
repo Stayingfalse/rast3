@@ -18,7 +18,7 @@ const MESSAGES: Record<string, { title: string; body: string[]; action: string }
   Verification: {
     title: "This sign-in link has already been used",
     body: [
-      "Each link works once, within 24 hours of when we sent it.",
+      "Each link works for 24 hours, and for 10 minutes after you first use it.",
       "Some work email systems open links to check them before you do, which uses them up. If that keeps happening, use a personal email address, or sign in with Google or Discord.",
     ],
     action: "Get a new sign-in link",

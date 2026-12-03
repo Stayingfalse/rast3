@@ -42,7 +42,14 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
-import { driveMessage, inviteLink, inviteMessage, launchMessage, stillWaitingMessage } from "~/lib/invite-message";
+import {
+  driveMessage,
+  inviteLink,
+  inviteMessage,
+  lastOrderMessage,
+  launchMessage,
+  stillWaitingMessage,
+} from "~/lib/invite-message";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { WallCard } from "../share/wall-card";
 import { BannersCard } from "./banners-card";
@@ -140,6 +147,8 @@ export function OrganiserConsole({ groupId }: { groupId: string }) {
         <TodayLine g={g} updatedAt={dataUpdatedAt} />
       </header>
 
+      {g.launch.open && <LastOrders g={g} />}
+
       {g.launch.open && g.stats.waiting > 0 && <StillWaiting g={g} />}
 
       <WallCard groupId={g.id} groupName={g.name} />
@@ -186,6 +195,54 @@ function TodayLine({ g, updatedAt }: { g: Console; updatedAt: number }) {
       <span className="text-frost tabular-nums">{parts.join(" · ")}</span>
       {time && <span className="tabular-nums">(updated {time})</span>}
     </p>
+  );
+}
+
+/**
+ * Last orders (3 Dec): in the last-order countdown (from 10 December) and on
+ * the day itself, the date and a message for the group's chat. The same
+ * notice as the Santas' banner (season.status, worked out on the server).
+ */
+function LastOrders({ g }: { g: Console }) {
+  const { data } = api.season.status.useQuery();
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(window.location.origin), []);
+  const notice = data?.lastOrder;
+  if (!notice || notice.state === "late") return null;
+  const message = lastOrderMessage(origin, notice, g.stats.waiting);
+  const copy = async () => {
+    await navigator.clipboard.writeText(message);
+    toast.success("Message copied");
+  };
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          {notice.state === "last-day"
+            ? "Today is the last day to order for Christmas delivery"
+            : `${notice.daysLeft} ${notice.daysLeft === 1 ? "day" : "days"} left to order for Christmas delivery`}
+        </CardTitle>
+        <CardDescription>
+          Amazon&apos;s last order date for Christmas is {notice.date}. A reminder in your group&apos;s chat
+          now catches the Santas who meant to pick one up.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <Field>
+          <FieldLabel htmlFor="last-order-message">Last orders message</FieldLabel>
+          <textarea
+            id="last-order-message"
+            readOnly
+            value={message}
+            rows={6}
+            className="border-input text-foreground rounded-label w-full border bg-white p-3"
+          />
+        </Field>
+        <Button type="button" className="self-start" onClick={() => void copy()}>
+          Copy message
+        </Button>
+      </CardContent>
+    </Card>
   );
 }
 

@@ -212,6 +212,19 @@ test("a group's Santas see it on the group home, on the day and after", async ({
   await settle(page);
   await snap(page, testInfo, "last-order-group-home");
 
+  // Lola organises the group: her console has the countdown and a message
+  // for the group's chat (3 Dec)
+  await expect(async () => {
+    await setLastOrder(day);
+    await page.goto(`/groups/${g.id}/manage`);
+    await expect(page.getByText("3 days left to order for Christmas delivery").first()).toBeVisible({ timeout: 5_000 });
+  }).toPass({ timeout: 45_000 });
+  await expect(page.getByLabel("Last orders message")).toHaveValue(
+    new RegExp(`3 days left to order for Christmas delivery on Random Acts of Santa: order by ${label(day)}\\.`),
+  );
+  await settle(page);
+  await snap(page, testInfo, "last-order-console");
+
   // on the day itself
   await expectBanner(page, home, ukDay(0), "Last day to order for Christmas delivery");
   await settle(page);

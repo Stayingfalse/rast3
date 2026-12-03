@@ -21,6 +21,8 @@ export const KudosForm: React.FC<KudosFormProps> = ({
   const [previews, setPreviews] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** posted, but some photos couldn't be saved (3 Dec) */
+  const [notice, setNotice] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
   const [carouselIndex, setCarouselIndex] = useState(0);
@@ -90,6 +92,7 @@ export const KudosForm: React.FC<KudosFormProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setNotice(null);
     setLoading(true);
     try {
       // Compress images before converting to base64
@@ -126,6 +129,13 @@ export const KudosForm: React.FC<KudosFormProps> = ({
         purchaseId,
         images: base64Images,
       });
+      if (created.photosSkipped > 0) {
+        setNotice(
+          created.photosSkipped === images.length
+            ? "Your thank-you is posted, but we couldn't add your photos just now. Sorry about that."
+            : `Your thank-you is posted, but ${created.photosSkipped} of your photos couldn't be added just now. Sorry about that.`,
+        );
+      }
       setShareRequest({ kind: "thanks", kudosId: created.id });
       setMessage("");
       setImages([]);
@@ -274,6 +284,11 @@ export const KudosForm: React.FC<KudosFormProps> = ({
             </div>
           )}
           {error && <div className="text-post">{error}</div>}
+          {notice && (
+            <div role="status" className="text-ink-soft">
+              {notice}
+            </div>
+          )}
           <button type="submit" className="btn-post" disabled={loading}>
             {loading ? "Sending..." : "Send Kudos"}
           </button>

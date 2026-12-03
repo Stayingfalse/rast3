@@ -78,6 +78,16 @@ test("signing in with a real email link", async ({ page, baseURL }, testInfo) =>
   await page.waitForURL((u) => !u.pathname.startsWith("/api/auth"));
   const session = (await (await page.request.get("/api/auth/session")).json()) as { user?: { email?: string } };
   expect(session.user?.email).toBe(to);
+
+  // the same link again, as from another browser (2 Dec): it still works for
+  // a few minutes after its first use
+  await page.context().clearCookies();
+  await page.goto(landing!);
+  await page.getByRole("link", { name: "Click to Sign In" }).click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/api/auth"));
+  expect(new URL(page.url()).pathname).not.toBe("/auth/error");
+  const again = (await (await page.request.get("/api/auth/session")).json()) as { user?: { email?: string } };
+  expect(again.user?.email).toBe(to);
   expect(errors).toEqual([]);
 });
 

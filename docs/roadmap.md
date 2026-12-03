@@ -2419,6 +2419,22 @@ that don't touch the data model. Known items to include:
     yes or no to reusable sign-in links.
   - **Next (nightly, 3 Dec):** reusable sign-in links if the owner says yes;
     otherwise the backlog item the owner picks.
+- **2 Dec (owner): reusable sign-in links.** A sign-in link used to work
+  once; about a dozen people a day opened theirs again (phone after laptop,
+  another browser, or after a work email scanner) and hit "already used".
+  Now the first use works as before and shortens the link's life to 10
+  minutes from then (`REUSE_MINUTES`, `src/server/sign-in-links.ts`, wrapping
+  the Auth.js adapter's `useVerificationToken`); within those 10 minutes it
+  works again, then it stops. An unused link still lasts 24 hours. No
+  database change. The used-link page says so. Spec: `mailbox` (a real link
+  signs in twice).
+  - Also on 2 Dec (owner): Better Stack was at 80% of its quota. Nearly all
+    of it was the Easypanel host collector, not the app: logs from every
+    service on the server, and metrics growing about 2.25 GB a day. Turned
+    off the collector's own logs and Traefik's access logs (about 60% fewer
+    logs), and the heavy metric feeds RAoSanta doesn't use (eBPF, service
+    map, process counts, Kubernetes, Postgres, Elasticsearch, PgBouncer,
+    Nginx, Apache). Metrics retention stays at 30 days (owner).
 - **Nightly run, 3 Dec: "last orders" on the organiser console** (idea from
   1 Dec, as a message rather than an image card). In the last-order countdown
   (from 10 December, the same notice as the Santas' banner) and on the day,

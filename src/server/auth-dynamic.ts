@@ -5,6 +5,7 @@ import { DISCORD_SCOPES, saveDiscordTokens } from "~/server/discord";
 import { serverFromEmailConfig, type EmailConfig } from "~/server/email/smtp";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { withSessionRetry } from "~/server/utils/write-conflict";
+import { withReusableSignInLinks } from "~/server/sign-in-links";
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import type { Provider } from "next-auth/providers";
 import Discord from "next-auth/providers/discord";
@@ -338,7 +339,7 @@ export async function createDynamicAuthConfig(): Promise<NextAuthConfig> {
   }
 
   return {
-    adapter: withSessionRetry(PrismaAdapter(db)),
+    adapter: withReusableSignInLinks(withSessionRetry(PrismaAdapter(db)), db),
     providers,
     // our own page for a used link or any other failed sign-in (24 Nov)
     pages: { error: "/auth/error" },

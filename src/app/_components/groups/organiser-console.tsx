@@ -234,7 +234,7 @@ function LastOrders({ g }: { g: Console }) {
             id="last-order-message"
             readOnly
             value={message}
-            rows={5}
+            rows={6}
             className="border-input text-foreground rounded-label w-full border bg-white p-3"
           />
         </Field>

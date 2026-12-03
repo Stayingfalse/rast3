@@ -90,3 +90,24 @@ export function stillWaitingMessage(g: InviteGroup, origin: string, waiting: num
     `No draw, no pressure: ${origin}`,
   ].join("\n");
 }
+
+/**
+ * Last orders (3 Dec): for organisers to post in the group's chat in the
+ * last-order countdown (from 10 December) and on the day itself, with
+ * anyone still waiting for a first gift. Never names anyone.
+ */
+export function lastOrderMessage(
+  origin: string,
+  notice: { state: "countdown"; date: string; daysLeft: number } | { state: "last-day"; date: string },
+  waiting: number,
+) {
+  const when =
+    notice.state === "last-day"
+      ? "🎄 Today's the last day to order for Christmas delivery on Random Acts of Santa."
+      : `🎄 ${notice.daysLeft} ${notice.daysLeft === 1 ? "day" : "days"} left to order for Christmas delivery on Random Acts of Santa: order by ${notice.date}.`;
+  return [
+    when,
+    ...(waiting > 0 ? [`${waiting === 1 ? "1 of us is" : `${waiting} of us are`} still waiting for a first gift.`] : []),
+    `Pick up a wishlist whenever you're ready: ${origin}`,
+  ].join("\n");
+}

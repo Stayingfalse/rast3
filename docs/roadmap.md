@@ -2419,3 +2419,15 @@ that don't touch the data model. Known items to include:
     yes or no to reusable sign-in links.
   - **Next (nightly, 3 Dec):** reusable sign-in links if the owner says yes;
     otherwise the backlog item the owner picks.
+- **Nightly run, 3 Dec: "last orders" on the organiser console** (idea from
+  1 Dec, as a message rather than an image card). In the last-order countdown
+  (from 10 December, the same notice as the Santas' banner) and on the day,
+  an open group's console shows "N days left to order for Christmas
+  delivery" with a message for the group's chat, including how many members
+  are still waiting for a first gift. Spec: `last-order` (the organiser sees
+  it). Shows only once an admin has set the last-order date (Admin › Season).
+  - Better Stack: stored metrics now grow about 0.85 GB a day (2.25 GB
+    before the 2 Dec collector change), about 62% less.
+  - **Waiting on the owner:** merge #131 (reusable sign-in links); set the
+    last-order date in Admin › Season if it isn't set.
+  - **Next (nightly, 4 Dec):** the backlog item the owner picks.

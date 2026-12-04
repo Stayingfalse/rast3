@@ -2447,3 +2447,7 @@ that don't touch the data model. Known items to include:
   - **Waiting on the owner:** merge #131 (reusable sign-in links); set the
     last-order date in Admin › Season if it isn't set.
   - **Next (nightly, 4 Dec):** the backlog item the owner picks.
+- **4 Dec (owner): Admin overview counted reports, not wishlists.** It read
+  "27 wishlist problems reported" for 7 wishlists (several Santas can report
+  one list, or one Santa twice). Now: "7 wishlists with problems reported ·
+  27 reports". Spec: `admin-console`.

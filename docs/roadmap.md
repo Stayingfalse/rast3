@@ -2447,3 +2447,14 @@ that don't touch the data model. Known items to include:
   - **Waiting on the owner:** merge #131 (reusable sign-in links); set the
     last-order date in Admin › Season if it isn't set.
   - **Next (nightly, 4 Dec):** the backlog item the owner picks.
+- **3 Dec (owner): thank-yous failed with "Access denied".** The photo storage
+  (iDrive E2) was over its 10 GB trial and refused every upload, so a
+  thank-you with photos failed, and its previews stayed under the form so it
+  looked posted. The owner upgraded E2 to 500 GB, and is adding a lifecycle
+  rule for the database backups in the E2 dashboard (most of the space; the
+  photos are small). Fallback built: a photo that can't be saved no longer
+  stops the thank-you. It's posted without that photo, the member is told,
+  and the failure is logged (`photo_upload_failed`). Spec `kudos-photos`.
+  - Better Stack stopped receiving data on 3 Dec (06:54 UTC app, about 09:30
+    collector): over quota. Waiting on the owner's choice (upgrade, 7-day
+    metrics, or pause the collector's metrics).

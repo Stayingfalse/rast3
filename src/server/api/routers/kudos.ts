@@ -64,16 +64,27 @@ export const kudosRouter = createTRPCRouter({
           throw new TRPCError({ code: "FORBIDDEN", message: "That isn't a gift you received." });
         }
       }
-      // Optimize and upload images to iDrive E2
+      // Optimize and upload images to iDrive E2. A photo that can't be saved
+      // (3 Dec: the storage account was full and refused every upload, so
+      // thank-yous failed and members tried five times) never stops the
+      // thank-you itself: it's posted without that photo, and we say so.
       const imageUrls: string[] = [];
+      let photosSkipped = 0;
       for (const img of input.images) {
-        const buffer = Buffer.from(img, "base64");
-        const optimized = await sharp(buffer)
-          .resize({ width: 1200, withoutEnlargement: true })
-          .jpeg({ quality: 80 })
-          .toBuffer();
-        const url = await uploadToE2(optimized, "image/jpeg");
-        imageUrls.push(url);
+        try {
+          const buffer = Buffer.from(img, "base64");
+          const optimized = await sharp(buffer)
+            .resize({ width: 1200, withoutEnlargement: true })
+            .jpeg({ quality: 80 })
+            .toBuffer();
+          imageUrls.push(await uploadToE2(optimized, "image/jpeg"));
+        } catch (error) {
+          photosSkipped++;
+          logger.error(
+            { error: error instanceof Error ? error.message : String(error), errorType: "photo_upload_failed" },
+            "Thank-you photo couldn't be saved; posting without it",
+          );
+        }
       }
       // Save Kudos post
       const kudos = await db.kudos.create({
@@ -86,7 +97,7 @@ export const kudosRouter = createTRPCRouter({
       });
       // a thank-you for a gift says it arrived (Day 26)
       if (input.purchaseId) await markArrived(db, input.purchaseId);
-      return kudos;
+      return { ...kudos, photosSkipped };
     }),
   getFeed: publicProcedure
     .input(

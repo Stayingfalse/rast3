@@ -2458,3 +2458,7 @@ that don't touch the data model. Known items to include:
   - Better Stack stopped receiving data on 3 Dec (06:54 UTC app, about 09:30
     collector): over quota. Waiting on the owner's choice (upgrade, 7-day
     metrics, or pause the collector's metrics).
+- **4 Dec (owner): Admin overview counted reports, not wishlists.** It read
+  "27 wishlist problems reported" for 7 wishlists (several Santas can report
+  one list, or one Santa twice). Now: "7 wishlists with problems reported ·
+  27 reports". Spec: `admin-console`.

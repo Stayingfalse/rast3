@@ -75,7 +75,17 @@ export const adminRouter = createTRPCRouter({
       ctx.db.seasonCheckIn.count({ where: { season } }),
       ctx.db.purchase.count(),
       ctx.db.kudos.count({ where: { hidden: false } }),
-      ctx.db.wishlistReport.count({ where: thisSeasonReports() }),
+      // 4 Dec (owner): reports, and the wishlists they're about (one list
+      // can be reported by several Santas, or twice by one)
+      ctx.db.wishlistReport
+        .findMany({
+          where: thisSeasonReports(),
+          select: { wishlistAssignment: { select: { wishlistOwnerId: true } } },
+        })
+        .then((rows) => ({
+          reports: rows.length,
+          wishlists: new Set(rows.map((r) => r.wishlistAssignment.wishlistOwnerId)).size,
+        })),
       ctx.db.authProvider.findMany({
         select: { name: true, displayName: true, enabled: true },
         orderBy: { displayName: "asc" },

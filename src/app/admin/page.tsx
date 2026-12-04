@@ -75,9 +75,17 @@ export default function AdminOverviewPage() {
           </div>
           <div className="flex items-center gap-4">
             <p className="font-expanded text-ink text-4xl font-extrabold tabular-nums">
-              {n(data.gifting.openReports)}
+              {n(data.gifting.openReports.wishlists)}
             </p>
-            <p className="text-ink-soft text-sm">wishlist problems reported</p>
+            <p className="text-ink-soft text-sm">
+              {data.gifting.openReports.wishlists === 1 ? "wishlist" : "wishlists"} with problems reported
+              {data.gifting.openReports.reports > data.gifting.openReports.wishlists && (
+                <span className="tabular-nums">
+                  {" "}
+                  · {n(data.gifting.openReports.reports)} reports
+                </span>
+              )}
+            </p>
             <Button asChild variant="outline">
               <Link href="/admin/links">See wishlists</Link>
             </Button>

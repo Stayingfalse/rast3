@@ -64,6 +64,8 @@ test("overview shows what needs attention and health", async ({ page }, testInfo
   // gifting figures are this season's, all time only in the small print (3 Nov)
   await expect(page.getByText(/^for Christmas \d{4}$/)).toBeVisible();
   await expect(page.getByText(/thank-yous this Christmas · [\d,]+ gifts all time/)).toBeVisible();
+  // problems count wishlists, with the reports beside them when there are more (4 Dec)
+  await expect(page.getByText(/^wishlists? with problems reported( · [\d,]+ reports)?$/)).toBeVisible();
   await settle(page);
   await snap(page, testInfo, "admin-overview");
   expect(errors).toEqual([]);

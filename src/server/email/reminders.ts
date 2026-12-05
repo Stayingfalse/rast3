@@ -4,7 +4,7 @@ import { ARRIVAL_AFTER_DAYS } from "~/server/gifts";
 import { openNowWhere, ownLaunchWithinWhere } from "~/server/group-launch";
 import { seasonWindow } from "~/server/season";
 import { TEST_EMAIL_DOMAIN } from "~/server/utils/test-auth";
-import { adminStatusEmails, organiserDriveEmails, organiserLiveEmails, organiserReferralEmails } from "./launch";
+import { adminStatusEmails, errorDigestEmails, organiserDriveEmails, organiserLiveEmails, organiserReferralEmails } from "./launch";
 import { counted, engagedThisSeason, isQuietHour, REMINDER_DAILY_LIMIT, type Send } from "./rules";
 import { lastError, sendOnce } from "./mailer";
 import { checkInNudge, giftCheckIn, newLists, noGroup, seasonOpen, seasonRecap, stillWaiting, wishlistProblem } from "./templates";
@@ -73,6 +73,8 @@ export type ReminderRun = {
   /** 28 Nov: organisers asked whether they know another group */
   organisersReferral: number;
   adminStatus: number;
+  /** 5 Dec: site admins' hourly error summary */
+  errorDigests: number;
   /** 27 Nov: owners whose wishlist two or more Santas reported a problem with */
   wishlistProblems: number;
   /** 27 Nov: people with a wishlist but no group, told how to join or start one */
@@ -133,6 +135,7 @@ export async function runReminders(
     organisersDrive: 0,
     organisersReferral: 0,
     adminStatus: 0,
+    errorDigests: 0,
     wishlistProblems: 0,
     noGroup: 0,
     recaps: 0,
@@ -159,6 +162,8 @@ export async function runReminders(
 
   // first, so a busy day's reminders never hold them back
   run.adminStatus = await adminStatusEmails(db, { now, w, scope, send, went });
+  // errors in the last hour (5 Dec), day or night
+  run.errorDigests = await errorDigestEmails(db, { now, w, scope, send, went });
   if (quietHours && isQuietHour(now)) return { ...run, quiet: true };
   // when the season opens, and when a group with its own date opens (7 Nov)
   run.organisersLive = await organiserLiveEmails(db, { now, w, scope, send, went, seasonJustOpened: justOpened });

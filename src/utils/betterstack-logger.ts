@@ -70,6 +70,36 @@ export async function sendToBetterStack(logData: LogData): Promise<void> {
 /**
  * Create a logger wrapper that sends important logs to BetterStack
  */
+/**
+ * Errors per UTC hour, kept in memory for the error summary email (5 Dec:
+ * Better Stack stopped taking data for two days and nobody heard about
+ * errors). Messages are counted, never sent anywhere from here; the last few
+ * hours are kept.
+ */
+type Bucket = Map<string, number>;
+const store = globalThis as unknown as { __raosErrors?: Map<string, Bucket> };
+const errorHours = (): Map<string, Bucket> => (store.__raosErrors ??= new Map<string, Bucket>());
+export const hourKey = (d: Date) => d.toISOString().slice(0, 13);
+
+export function recordError(message: string, at = new Date()) {
+  const hours = errorHours();
+  const key = hourKey(at);
+  const bucket = hours.get(key) ?? new Map<string, number>();
+  const msg = message.replace(/\s+/g, " ").trim().slice(0, 200) || "(no message)";
+  bucket.set(msg, (bucket.get(msg) ?? 0) + 1);
+  hours.set(key, bucket);
+  // keep the last 6 hours
+  for (const k of [...hours.keys()].sort().slice(0, -6)) hours.delete(k);
+}
+
+/** The errors logged in one UTC hour: how many, and the most frequent messages. */
+export function errorsInHour(key: string, top = 5) {
+  const bucket = errorHours().get(key);
+  if (!bucket) return { total: 0, top: [] as [string, number][] };
+  const rows = [...bucket.entries()].sort((a, b) => b[1] - a[1]);
+  return { total: rows.reduce((n, [, c]) => n + c, 0), top: rows.slice(0, top) };
+}
+
 export function createBetterStackWrapper(baseLogger: Logger) {
   const shouldSendToBetterStack = (level: string) => {
     // Only send warn, error, and fatal logs to BetterStack to avoid spam
@@ -88,6 +118,7 @@ export function createBetterStackWrapper(baseLogger: Logger) {
       return result;
     },    error: (obj: LogData | string, msg?: string, ...args: unknown[]) => {
       const result = baseLogger.error(obj, msg, ...args);
+      recordError(msg ?? (typeof obj === 'string' ? obj : JSON.stringify(obj)));
       if (shouldSendToBetterStack('error')) {
         const serializedMsg = msg ?? (typeof obj === 'string' ? obj : JSON.stringify(obj));
         void sendToBetterStack({ level: 'error', msg: serializedMsg, ...(typeof obj === 'object' ? obj : {}) });
@@ -95,6 +126,7 @@ export function createBetterStackWrapper(baseLogger: Logger) {
       return result;
     },    fatal: (obj: LogData | string, msg?: string, ...args: unknown[]) => {
       const result = baseLogger.fatal(obj, msg, ...args);
+      recordError(msg ?? (typeof obj === 'string' ? obj : JSON.stringify(obj)));
       if (shouldSendToBetterStack('fatal')) {
         const serializedMsg = msg ?? (typeof obj === 'string' ? obj : JSON.stringify(obj));
         void sendToBetterStack({ level: 'fatal', msg: serializedMsg, ...(typeof obj === 'object' ? obj : {}) });

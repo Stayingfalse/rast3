@@ -413,6 +413,9 @@ enum EmailKind {
   /// people in their groups are still waiting for a first gift (sent only
   /// once the owner approves the wording)
   STILL_WAITING
+  /// 5 Dec: to site admins, at most hourly, when the site logged errors in
+  /// the hour before (ref = the UTC hour); works when Better Stack doesn't
+  ERROR_DIGEST
 }
 
 enum EmailStatus {

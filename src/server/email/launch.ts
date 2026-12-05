@@ -7,7 +7,8 @@ import { seasonRange } from "~/server/stamps";
 import { WALL_MIN_THANKS } from "~/server/wall";
 import { isTestAddress } from "./mailer";
 import { counted, engagedThisSeason, type Send } from "./rules";
-import { adminStatus, organiserDrive, organiserLive, organiserReferral, type StatusSummary } from "./templates";
+import { adminStatus, errorDigest, organiserDrive, organiserLive, organiserReferral, type StatusSummary } from "./templates";
+import { errorsInHour, hourKey } from "~/utils/betterstack-logger";
 
 /**
  * Launch emails (owner, 6 Nov), run from runReminders, so they share its
@@ -312,6 +313,38 @@ export async function organiserReferralEmails(db: PrismaClient, { now, w, scope,
     const r = await send(db, { id: user.id, email: user.email! }, "ORGANISER_REFERRAL", season, () =>
       organiserReferral(user.id, season, user.firstName, group, w.closesAt),
     );
+    if (went(r)) sent++;
+  }
+  return sent;
+}
+
+/**
+ * The error summary (5 Dec): each hour, site admins hear about the errors
+ * the site logged in the hour before, if there were any. Counted in memory
+ * (src/utils/betterstack-logger.ts), so it works when Better Stack doesn't;
+ * errors from before a restart are lost. Not held by quiet hours. Once per
+ * admin per hour (ref = the UTC hour).
+ */
+export async function errorDigestEmails(db: PrismaClient, { now, w, scope, send, went }: Ctx) {
+  const hour = new Date(Math.floor(now.getTime() / 3600_000) * 3600_000 - 3600_000);
+  const ref = hourKey(hour);
+  const { total, top } = errorsInHour(ref);
+  if (total === 0) return 0;
+  const admins = await db.user.findMany({
+    where: {
+      adminLevel: "SITE",
+      email: { not: null },
+      AND: [scope],
+      emailLog: { none: { kind: "ERROR_DIGEST", season: w.year, ref, ...counted } },
+    },
+    select: { id: true, email: true },
+    orderBy: { id: "asc" },
+    take: BATCH,
+  });
+  let sent = 0;
+  for (const a of admins) {
+    const r = await send(db, { id: a.id, email: a.email! }, "ERROR_DIGEST", w.year, () =>
+      errorDigest(a.id, w.year, hour, total, top), ref);
     if (went(r)) sent++;
   }
   return sent;

@@ -303,6 +303,29 @@ export const stillWaiting = (
     button: { label: "Pick up one more", path: "/" },
   });
 
+/**
+ * 5 Dec: to site admins when the site logged errors in the last hour. It
+ * doesn't depend on Better Stack, which stopped taking data for two days.
+ */
+export const errorDigest = (userId: string, season: number, hour: Date, total: number, top: [string, number][]) => {
+  const from = hour.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+  const to = new Date(hour.getTime() + 3600_000).toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/London",
+  });
+  return render({
+    userId,
+    subject: `${total} ${total === 1 ? "error" : "errors"} on raosanta.uk (${from}–${to})`,
+    kicker: `Christmas ${season} · for site admins`,
+    heading: `${total} ${total === 1 ? "error" : "errors"} in the last hour`,
+    paragraphs: [`The site logged ${total} ${total === 1 ? "error" : "errors"} between ${from} and ${to} UK time. The most frequent:`],
+    rows: top.map(([msg, n]) => [msg, `× ${n}`]),
+    after: ["You get this at most once an hour, only when there were errors. Better Stack has the details when it's receiving data."],
+    button: { label: "Open Admin › Status", path: "/admin/status" },
+  });
+};
+
 export type RecapFigures = {
   pickedUp: number;
   giftsSent: number;

@@ -2462,3 +2462,17 @@ that don't touch the data model. Known items to include:
   "27 wishlist problems reported" for 7 wishlists (several Santas can report
   one list, or one Santa twice). Now: "7 wishlists with problems reported ·
   27 reports". Spec: `admin-console`.
+- **Nightly run, 5 Dec: an hourly error summary to site admins.** Better
+  Stack has taken no data since 3 Dec (over quota; the collector and its
+  29 GB were deleted on 4 Dec and usage is now 0, but ingestion is still
+  blocked: an owner action with Better Stack). So errors reached nobody. Now
+  the app counts the errors it logs per hour in memory
+  (`src/utils/betterstack-logger.ts`), and each hourly run emails site admins
+  the hour before's errors (total, top 5 messages), only when there were
+  any, day or night, once per admin per hour. `ERROR_DIGEST` (migration
+  `20261205060000_error_digest`). Test route `/api/test-auth/log-error`;
+  spec `error-digest`.
+  - **Waiting on the owner:** ask Better Stack (Billing, or support) to lift
+    the ingestion block now that usage is back under the limit.
+  - **Next (nightly, 6 Dec):** confirm Better Stack is taking data; then the
+    backlog item the owner picks.

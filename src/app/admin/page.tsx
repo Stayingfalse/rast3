@@ -87,7 +87,7 @@ export default function AdminOverviewPage() {
               )}
             </p>
             <Button asChild variant="outline">
-              <Link href="/admin/links">See wishlists</Link>
+              <Link href="/admin/links?show=problems">See them</Link>
             </Button>
           </div>
         </CardContent>

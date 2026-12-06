@@ -107,5 +107,9 @@ test("one row per person, with every group, filterable by any group", async ({ p
     "href",
     /^mailto:aw-owner-/,
   );
+
+  // the overview's problem count opens this page with problems already chosen (6 Dec)
+  await page.goto("/admin/links?show=problems");
+  await expect(page.getByLabel("Show")).toHaveText("Problems reported");
   expect(errors).toEqual([]);
 });

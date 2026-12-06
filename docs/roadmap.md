@@ -2476,3 +2476,12 @@ that don't touch the data model. Known items to include:
     the ingestion block now that usage is back under the limit.
   - **Next (nightly, 6 Dec):** confirm Better Stack is taking data; then the
     backlog item the owner picks.
+- **Nightly run, 6 Dec: the overview's problem count opens the problems.**
+  "See them" goes to Admin › Wishlists with "Problems reported" already
+  chosen (`/admin/links?show=problems`). Spec: `admin-wishlists`.
+  - Better Stack is taking data again (since 5 Dec, 07:57 UTC). Since
+    reusable sign-in links (#131), "sign-in link already used": 0 (was about
+    12 a day). Only warnings: slow Discord calls (Discord's API, 1 to 2 s;
+    left uncached so a member who just joined a server can join its group
+    straight away).
+  - **Next (nightly, 7 Dec):** the backlog item the owner picks.

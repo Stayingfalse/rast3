@@ -1,6 +1,7 @@
 "use client";
 
 import { Building2Icon, HeartIcon, MessagesSquareIcon, MoreHorizontalIcon, UsersIcon } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 
@@ -54,7 +55,9 @@ const seen = (d: Date | string | null) =>
 export default function AdminWishlistsPage() {
   const [q, setQ] = useState("");
   const [groupId, setGroupId] = useState<string>(ALL_GROUPS);
-  const [show, setShow] = useState<Show>("all");
+  // ?show=problems from the overview's problem count (6 Dec)
+  const asked = useSearchParams().get("show");
+  const [show, setShow] = useState<Show>(asked && asked in SHOW ? (asked as Show) : "all");
   const search = useDebounced(q);
   const { data, isLoading, error } = api.admin.wishlists.useQuery({
     q: search,

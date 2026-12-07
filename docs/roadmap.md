@@ -2485,3 +2485,16 @@ that don't touch the data model. Known items to include:
     left uncached so a member who just joined a server can join its group
     straight away).
   - **Next (nightly, 7 Dec):** the backlog item the owner picks.
+- **Nightly run, 7 Dec: Google and Discord sign-ins that lose their check.**
+  The 6 Dec error summary (09:00 to 10:00 UK) held two Auth.js errors, about a
+  minute apart: `InvalidCheck` ("pkceCodeVerifier cookie was missing") and a
+  Google `CallbackRouteError` ("iss" missing), most likely one person: sign-in
+  finished in another browser or app, then a retry with the old link. The only
+  two of either kind in 30 days.
+  - `InvalidCheck` now logs as a warning (the member's side, like a used link),
+    so it stays out of the hourly error summary. The Google "iss" error stays
+    an error: if it repeats, it can be a real Google set-up problem.
+  - `/auth/error?error=Configuration` (where Auth.js sends both) now says
+    "We couldn't finish signing you in" and tells the member to start again
+    in this browser. Spec `sign-in-error`.
+  - **Next (nightly, 8 Dec):** the backlog item the owner picks.

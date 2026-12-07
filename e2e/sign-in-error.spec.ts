@@ -18,8 +18,18 @@ test("a used sign-in link says what happened and offers a new one", async ({ pag
   expect(errors).toEqual([]);
 });
 
-test("any other sign-in error gets a plain message and a retry", async ({ page }) => {
+test("a Google or Discord sign-in that lost its check says to start again in this browser (7 Dec)", async ({ page }, testInfo) => {
   await page.goto("/auth/error?error=Configuration");
+  await expect(page.getByRole("heading", { name: "We couldn't finish signing you in" })).toBeVisible();
+  await expect(page.getByText("Start again here, in this browser")).toBeVisible();
+  await settle(page);
+  await snap(page, testInfo, "sign-in-error-lost-check");
+  await page.getByRole("button", { name: "Start sign-in again" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
+test("any other sign-in error gets a plain message and a retry", async ({ page }) => {
+  await page.goto("/auth/error?error=SomethingElse");
   await expect(page.getByRole("heading", { name: "We couldn't sign you in" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Back to the home page" })).toHaveAttribute("href", "/");

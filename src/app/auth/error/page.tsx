@@ -38,6 +38,17 @@ const MESSAGES: Record<string, { title: string; body: string[]; action: string }
     body: ["Sign in the way you did before, for example with an email link, and you'll get your account."],
     action: "Sign in another way",
   },
+  // Auth.js sends every error it doesn't share as "Configuration". In
+  // practice (7 Dec) that's a Google or Discord sign-in finished in another
+  // browser or app, or after too long, so the cookie that checks it is gone.
+  Configuration: {
+    title: "We couldn't finish signing you in",
+    body: [
+      "This usually happens when sign-in takes a long time, or when Google or Discord opens in a different browser or app.",
+      "Start again here, in this browser, and finish signing in without switching apps.",
+    ],
+    action: "Start sign-in again",
+  },
 };
 const FALLBACK = {
   title: "We couldn't sign you in",

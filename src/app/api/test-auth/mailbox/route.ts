@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { db } from "~/server/db";
 import { emailSettings } from "~/server/email/smtp";
-import { checkInNudge, giftCheckIn, noGroup, organiserReferral, seasonOpen, seasonRecap, stillWaiting, wishlistProblem } from "~/server/email/templates";
+import { checkInNudge, giftCheckIn, noGroup, organiserReferral, seasonOpen, nobodyLeftOut, seasonRecap, stillWaiting, wishlistProblem } from "~/server/email/templates";
 import { oneClickUrl } from "~/server/email/unsubscribe";
 import { currentSeason, seasonWindow } from "~/server/season";
 import { isTestAuthAuthorised, TEST_EMAIL_DOMAIN } from "~/server/utils/test-auth";
@@ -62,7 +62,7 @@ export async function GET(req: NextRequest) {
 
 const sendBody = z.object({
   to: testAddress,
-  template: z.enum(["seasonOpen", "checkInNudge", "giftCheckIn", "wishlistProblem", "noGroup", "organiserReferral", "seasonRecap", "stillWaiting"]),
+  template: z.enum(["seasonOpen", "checkInNudge", "giftCheckIn", "wishlistProblem", "noGroup", "organiserReferral", "seasonRecap", "stillWaiting", "nobodyLeftOut"]),
 });
 
 /** a group this test user organises, for the organisers' emails */
@@ -87,6 +87,8 @@ export async function POST(req: NextRequest) {
         ? checkInNudge(user.id, season, w.opensAt)
         : input.data.template === "giftCheckIn"
           ? giftCheckIn(user.id, season, "test-purchase")
+          : input.data.template === "nobodyLeftOut"
+            ? nobodyLeftOut(user.id, season, 0, 6, w.lastOrderAt)
           : input.data.template === "stillWaiting"
             ? stillWaiting(user.id, season, 4, ["E2E Book Club", "E2E Supper Club"], w.lastOrderAt)
             : input.data.template === "seasonRecap"

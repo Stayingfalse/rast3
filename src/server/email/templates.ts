@@ -304,6 +304,41 @@ export const stillWaiting = (
   });
 
 /**
+ * 7 Dec (draft, waiting for the owner's approval of the wording): "nobody
+ * left out", once from 14 December, to members taking part this Christmas.
+ * How many lists still have no gift, in their own groups and in others, and
+ * the new button that picks one of them.
+ */
+export const nobodyLeftOut = (
+  userId: string,
+  season: number,
+  here: number,
+  elsewhere: number,
+  lastOrderAt: Date | null,
+) => {
+  const people = (n: number) => (n === 1 ? "1 person" : `${n} people`);
+  return render({
+    userId,
+    subject: "Help make sure nobody is left out this Christmas",
+    kicker: `Christmas ${season}`,
+    heading: "Nobody left out",
+    paragraphs: [
+      here > 0
+        ? `${people(here)} in your groups ${here === 1 ? "hasn't" : "haven't"} had a gift yet${
+            elsewhere > 0 ? `, and ${people(elsewhere)} in other groups` : ""
+          }.`
+        : `Everyone in your groups has had a gift. Thank you! But ${people(elsewhere)} in other groups ${
+            elsewhere === 1 ? "hasn't" : "haven't"
+          } had one yet.`,
+      "Until Christmas there's a new button: \"Pick up one nobody's gifted yet\". It gives you a wishlist with no gift so far, from your own group first. When everyone there has a gift, it picks one from another group. You never see whose list it is.",
+      ...(lastOrderAt ? [`For delivery before Christmas, order by ${day(lastOrderAt)}.`] : []),
+      "No pressure: there's no draw, and nobody keeps score.",
+    ],
+    button: { label: "Pick up one nobody's gifted yet", path: "/" },
+  });
+};
+
+/**
  * 5 Dec: to site admins when the site logged errors in the last hour. It
  * doesn't depend on Better Stack, which stopped taking data for two days.
  */

@@ -2,12 +2,13 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 
 import { ARRIVAL_AFTER_DAYS } from "~/server/gifts";
 import { openNowWhere, ownLaunchWithinWhere } from "~/server/group-launch";
+import { nobodyLeftOutFrom, ungifted } from "~/server/nobody-left-out";
 import { seasonWindow } from "~/server/season";
 import { TEST_EMAIL_DOMAIN } from "~/server/utils/test-auth";
 import { adminStatusEmails, errorDigestEmails, organiserDriveEmails, organiserLiveEmails, organiserReferralEmails } from "./launch";
 import { counted, engagedThisSeason, isQuietHour, REMINDER_DAILY_LIMIT, type Send } from "./rules";
 import { lastError, sendOnce } from "./mailer";
-import { checkInNudge, giftCheckIn, newLists, noGroup, seasonOpen, seasonRecap, stillWaiting, wishlistProblem } from "./templates";
+import { checkInNudge, giftCheckIn, newLists, nobodyLeftOut, noGroup, seasonOpen, seasonRecap, stillWaiting, wishlistProblem } from "./templates";
 import { roundForPublic } from "~/server/public-stats";
 import { showableBefore } from "~/server/gifts";
 
@@ -53,6 +54,13 @@ const RECAP_DAYS = 14;
  */
 export const STILL_WAITING_APPROVED = true;
 const stillWaitingFrom = (season: number) => new Date(Date.UTC(season, 11, 10, 8));
+/**
+ * "Nobody left out" (7 Dec): from 14 December until the last-order date (or
+ * gifting closes), once, to members taking part this Christmas, while lists
+ * are still waiting for a first gift. Draft wording in
+ * docs/marketing/nobody-left-out.md: off until the owner approves it.
+ */
+export const NOBODY_LEFT_OUT_APPROVED = false;
 /** per kind per run, to stay well inside SMTP sending limits */
 const BATCH = 100;
 /** failed sends in a row that stop a run (SMTP down or misconfigured); the next run retries */
@@ -83,6 +91,8 @@ export type ReminderRun = {
   recaps: number;
   /** 30 Nov: Santas told who's still waiting for a first gift */
   stillWaiting: number;
+  /** 7 Dec: members told about "pick up one nobody's gifted yet" */
+  nobodyLeftOut: number;
   /** quiet hours (9 Nov): only the site admins' status email went this run */
   quiet?: boolean;
 };
@@ -98,6 +108,8 @@ export async function runReminders(
     recap = RECAP_APPROVED,
     waiting = STILL_WAITING_APPROVED,
     waitingFrom,
+    leftOut = NOBODY_LEFT_OUT_APPROVED,
+    leftOutFrom,
   }: {
     now?: Date;
     only?: Prisma.UserWhereInput;
@@ -109,6 +121,10 @@ export async function runReminders(
     waiting?: boolean;
     /** when "still waiting" starts (tests; otherwise 10 December) */
     waitingFrom?: Date;
+    /** send "nobody left out" (tests; otherwise NOBODY_LEFT_OUT_APPROVED) */
+    leftOut?: boolean;
+    /** when "nobody left out" starts (tests; otherwise 14 December) */
+    leftOutFrom?: Date;
   } = {},
 ): Promise<ReminderRun> {
   const w = await seasonWindow(db);
@@ -140,6 +156,7 @@ export async function runReminders(
     noGroup: 0,
     recaps: 0,
     stillWaiting: 0,
+    nobodyLeftOut: 0,
   };
   let failures = 0;
   let sentToday = await db.emailLog.count({
@@ -307,7 +324,62 @@ export async function runReminders(
   }
   if (recap) run.recaps = await sendRecaps(db, base, season, w, now, send, went);
   if (waiting) run.stillWaiting = await sendStillWaiting(db, base, w, now, waitingFrom ?? stillWaitingFrom(season), send, went);
+  if (leftOut) run.nobodyLeftOut = await sendNobodyLeftOut(db, base, w, now, leftOutFrom ?? nobodyLeftOutFrom(season), send, went);
   return run;
+}
+
+/**
+ * "Nobody left out" (7 Dec): once, to members taking part who are in an open
+ * group: how many lists have no gift yet in their groups and in other open
+ * groups. Nothing if there are none anywhere.
+ */
+async function sendNobodyLeftOut(
+  db: PrismaClient,
+  base: Prisma.UserWhereInput,
+  w: { year: number; opensAt: Date; closesAt: Date; lastOrderAt: Date | null },
+  now: Date,
+  from: Date,
+  send: Send,
+  went: (r: Awaited<ReturnType<Send>>) => boolean,
+) {
+  const season = w.year;
+  const until = w.lastOrderAt && w.lastOrderAt < w.closesAt ? w.lastOrderAt : w.closesAt;
+  if (now < from || now > until) return 0;
+  const openGroup: Prisma.GroupWhereInput = { AND: [{ status: "ACTIVE" }, openNowWhere(w, now)] };
+  const members = await db.user.findMany({
+    where: {
+      ...base,
+      memberships: { some: { group: openGroup } },
+      emailLog: { none: { kind: "NOBODY_LEFT_OUT", season, ...counted } },
+    },
+    select: {
+      id: true,
+      email: true,
+      memberships: { where: { group: openGroup }, select: { groupId: true } },
+    },
+    orderBy: { id: "asc" },
+    take: BATCH,
+  });
+  if (members.length === 0) return 0;
+  // every list with no gift yet, in any open group
+  const waiting = await db.user.findMany({
+    where: { AND: [ungifted(season), { memberships: { some: { group: openGroup } } }] },
+    select: { id: true, memberships: { select: { groupId: true } } },
+  });
+  if (waiting.length === 0) return 0;
+  let sent = 0;
+  for (const u of members) {
+    const mine = new Set(u.memberships.map((m) => m.groupId));
+    const others = waiting.filter((x) => x.id !== u.id);
+    const here = others.filter((x) => x.memberships.some((m) => mine.has(m.groupId))).length;
+    const elsewhere = others.length - here;
+    if (here + elsewhere === 0) continue;
+    const r = await send(db, { id: u.id, email: u.email! }, "NOBODY_LEFT_OUT", season, () =>
+      nobodyLeftOut(u.id, season, here, elsewhere, w.lastOrderAt),
+    );
+    if (went(r)) sent++;
+  }
+  return sent;
 }
 
 /**

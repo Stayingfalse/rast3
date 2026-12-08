@@ -54,7 +54,7 @@ test("member gets 3 wishlists and marks one as gifted", async ({
   await expect(album.getByText("1 thank-you")).toBeVisible();
   await expect(album.getByText("Still to collect this season")).toBeVisible();
 
-  await page.getByRole("button", { name: "Gifted" }).first().click();
+  await page.getByRole("button", { name: "Gifted", exact: true }).first().click();
   await expect(
     page.getByRole("heading", { name: "Mark Purchase Complete" }),
   ).toBeVisible();
@@ -78,14 +78,14 @@ test("member gets 3 wishlists and marks one as gifted", async ({
 
   await expect(page.getByText(/Purchased:/)).toHaveCount(1);
   await expect(page.getByText('"A very festive jumper"')).toBeVisible();
-  await expect(page.getByRole("button", { name: "Gifted" })).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Gifted", exact: true })).toHaveCount(2);
   await expect(album.getByText("1 gift", { exact: true })).toBeVisible();
   await expect(album.getByText("Still to collect this season")).toHaveCount(0);
   await settle(page);
   await snap(page, testInfo, "wishlist-gifted");
 
   // the second gift is the everyday window again
-  await page.getByRole("button", { name: "Gifted" }).first().click();
+  await page.getByRole("button", { name: "Gifted", exact: true }).first().click();
   await page.getByRole("button", { name: "Confirm Purchase" }).click();
   const again = page.getByRole("dialog", { name: "Share your random act" });
   await expect(again).toBeVisible();

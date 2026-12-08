@@ -416,6 +416,10 @@ enum EmailKind {
   /// 5 Dec: to site admins, at most hourly, when the site logged errors in
   /// the hour before (ref = the UTC hour); works when Better Stack doesn't
   ERROR_DIGEST
+  /// 7 Dec: "nobody left out", once from 14 December until the last-order
+  /// date, to members taking part: lists with no gift yet, here and in other
+  /// groups (sent only once the owner approves the wording)
+  NOBODY_LEFT_OUT
 }
 
 enum EmailStatus {

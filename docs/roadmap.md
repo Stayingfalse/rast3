@@ -2498,3 +2498,24 @@ that don't touch the data model. Known items to include:
     "We couldn't finish signing you in" and tells the member to start again
     in this browser. Spec `sign-in-error`.
   - **Next (nightly, 8 Dec):** the backlog item the owner picks.
+- **Nightly run, 8 Dec (owner, 7 Dec): "Nobody left out".** From 14 December,
+  next to "Pick up another" (workplace and every friends/community group):
+  **"Pick up one nobody's gifted yet"**. It hands out a list with no gift this
+  Christmas: from the group you're in first; when every list there has a gift,
+  from any other open group (shown as "Another group", never named). Within
+  that: lists nobody has reported a problem with first, then the fewest
+  people holding it, then at random. `wishlist.claimUngifted`,
+  `src/server/nobody-left-out.ts`. Test users get it early on dev (test login
+  on); real members and prod only from 14 Dec. Spec `nobody-left-out`.
+  - The workplace label "Another organisation" is now "Another group" (a list
+    from elsewhere can now be a community's).
+  - **Email campaign, built but off** (`NOBODY_LEFT_OUT_APPROVED = false`,
+    migration `20261208060000_nobody_left_out`): once from 14 Dec to members
+    in an open group, with how many lists are waiting in their groups and in
+    others. Wording for approval: `docs/marketing/nobody-left-out.md`.
+  - **Waiting on the owner:** (1) approve the email wording; (2) confirm that
+    friends and community lists may go to members of other groups (the owner
+    asked for it on 7 Dec; until now they stayed in their group). One line in
+    `pickUngifted` limits "elsewhere" to workplaces if not.
+  - **Next (nightly, 9 Dec):** the owner's answers on the above; otherwise
+    the backlog item the owner picks.

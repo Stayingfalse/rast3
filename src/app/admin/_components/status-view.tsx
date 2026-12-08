@@ -37,6 +37,7 @@ const KIND = {
   SEASON_RECAP: "Christmas recap",
   STILL_WAITING: "Still waiting for a gift",
   ERROR_DIGEST: "Admins: error summary",
+  NOBODY_LEFT_OUT: "Nobody left out",
 } as const;
 
 const PHASE = { before: "Not open yet", open: "Gifting open", after: "Closed" } as const;

@@ -434,6 +434,41 @@ export const organiserReferral = (
   });
 
 /**
+ * 13 Dec (draft, waiting for the owner's approval of the wording): to each
+ * organiser of a group where everyone taking part has had a gift this
+ * Christmas, once. Thanks, and an ask to help groups that still have lists
+ * waiting ("Pick up one nobody's gifted yet", from 14 Dec).
+ */
+export const groupFullyGifted = (
+  userId: string,
+  season: number,
+  name: string | null,
+  group: { id: string; name: string },
+  members: number,
+  waitingElsewhere: number,
+) =>
+  render({
+    userId,
+    subject: `Everyone in ${group.name} has had a gift 🎉`,
+    kicker: `Christmas ${season} · for organisers`,
+    heading: "Nobody left out",
+    paragraphs: [
+      `Hi ${name ?? "there"},`,
+      `All ${members} people taking part in ${group.name} have had a gift this Christmas. Thank you for bringing them together.`,
+      ...(waitingElsewhere > 0
+        ? [
+            `${waitingElsewhere === 1 ? "1 person" : `${waitingElsewhere} people`} in other groups ${
+              waitingElsewhere === 1 ? "hasn't" : "haven't"
+            } had a gift yet. If your group would like to help, "Pick up one nobody's gifted yet" gives each of you one of their wishlists. You never see whose list it is.`,
+            "Share this with your group if you like. No pressure: there's no draw, and nobody keeps score.",
+          ]
+        : []),
+      "Random Acts of Santa",
+    ],
+    button: { label: "Open your organiser console", path: `/groups/${group.id}/manage` },
+  });
+
+/**
  * The wishlist drive (owner, 14 Nov): to each organiser of a group that
  * hasn't opened yet, once, from 15 November. Get people in with their
  * wishlists before gifting opens.

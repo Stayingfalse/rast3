@@ -2519,3 +2519,19 @@ that don't touch the data model. Known items to include:
     `pickUngifted` limits "elsewhere" to workplaces if not.
   - **Next (nightly, 9 Dec):** the owner's answers on the above; otherwise
     the backlog item the owner picks.
+- **9 to 12 Dec: no nightly runs** (the session was offline). Prod stayed
+  healthy: no errors logged, monitors up; the 8 Dec backup failed once and
+  ran from 9 Dec.
+- **Nightly run, 13 Dec: "fully gifted" email to organisers (built, off).**
+  When everyone taking part in an open group (3 or more people) has had a
+  gift this Christmas, each organiser hears once, with how many lists in
+  other groups are still waiting and the "Pick up one nobody's gifted yet"
+  button. `GROUP_FULLY_GIFTED` (migration `20261213060000_group_fully_gifted`),
+  `groupFullyGiftedEmails` in `launch.ts`, off
+  (`GROUP_FULLY_GIFTED_APPROVED = false`). Wording for approval:
+  `docs/marketing/group-fully-gifted.md`. Spec `group-fully-gifted`. Built on
+  #138, so its PR includes #138.
+  - **Waiting on the owner:** #138's two decisions and merge (it starts on
+    14 Dec); then this email's wording.
+  - **Next (nightly, 14 Dec):** check "Nobody left out" went live on prod if
+    #138 is merged; otherwise the owner's answers.

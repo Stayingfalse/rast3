@@ -5,7 +5,7 @@ import { openNowWhere, ownLaunchWithinWhere } from "~/server/group-launch";
 import { nobodyLeftOutFrom, ungifted } from "~/server/nobody-left-out";
 import { seasonWindow } from "~/server/season";
 import { TEST_EMAIL_DOMAIN } from "~/server/utils/test-auth";
-import { adminStatusEmails, errorDigestEmails, organiserDriveEmails, organiserLiveEmails, organiserReferralEmails } from "./launch";
+import { adminStatusEmails, errorDigestEmails, GROUP_FULLY_GIFTED_APPROVED, groupFullyGiftedEmails, organiserDriveEmails, organiserLiveEmails, organiserReferralEmails } from "./launch";
 import { counted, engagedThisSeason, isQuietHour, REMINDER_DAILY_LIMIT, type Send } from "./rules";
 import { lastError, sendOnce } from "./mailer";
 import { checkInNudge, giftCheckIn, newLists, nobodyLeftOut, noGroup, seasonOpen, seasonRecap, stillWaiting, wishlistProblem } from "./templates";
@@ -93,6 +93,8 @@ export type ReminderRun = {
   stillWaiting: number;
   /** 7 Dec: members told about "pick up one nobody's gifted yet" */
   nobodyLeftOut: number;
+  /** 13 Dec: organisers told everyone in their group has had a gift */
+  organisersFullyGifted: number;
   /** quiet hours (9 Nov): only the site admins' status email went this run */
   quiet?: boolean;
 };
@@ -110,6 +112,7 @@ export async function runReminders(
     waitingFrom,
     leftOut = NOBODY_LEFT_OUT_APPROVED,
     leftOutFrom,
+    fullyGifted = GROUP_FULLY_GIFTED_APPROVED,
   }: {
     now?: Date;
     only?: Prisma.UserWhereInput;
@@ -125,6 +128,8 @@ export async function runReminders(
     leftOut?: boolean;
     /** when "nobody left out" starts (tests; otherwise 14 December) */
     leftOutFrom?: Date;
+    /** send "fully gifted" to organisers (tests; otherwise GROUP_FULLY_GIFTED_APPROVED) */
+    fullyGifted?: boolean;
   } = {},
 ): Promise<ReminderRun> {
   const w = await seasonWindow(db);
@@ -157,6 +162,7 @@ export async function runReminders(
     recaps: 0,
     stillWaiting: 0,
     nobodyLeftOut: 0,
+    organisersFullyGifted: 0,
   };
   let failures = 0;
   let sentToday = await db.emailLog.count({
@@ -188,6 +194,8 @@ export async function runReminders(
   run.organisersDrive = await organiserDriveEmails(db, { now, w, scope, send, went });
   // "know another group?" (28 Nov), once a group has been open a couple of days
   run.organisersReferral = await organiserReferralEmails(db, { now, w, scope, send, went });
+  // "everyone in your group has had a gift" (13 Dec)
+  if (fullyGifted) run.organisersFullyGifted = await groupFullyGiftedEmails(db, { now, w, scope, send, went });
 
   if (now < w.opensAt && now.getTime() >= w.opensAt.getTime() - NUDGE_DAYS * DAY) {
     const users = await db.user.findMany({

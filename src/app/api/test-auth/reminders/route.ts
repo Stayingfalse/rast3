@@ -43,6 +43,8 @@ const body = z.object({
   /** "nobody left out" (7 Dec): send it, and from when (instead of 14 December) */
   leftOut: z.boolean().optional(),
   leftOutFrom: z.string().datetime().optional(),
+  /** "fully gifted" organisers' email (13 Dec), before the owner approves it */
+  fullyGifted: z.boolean().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -84,6 +86,7 @@ export async function POST(req: NextRequest) {
         waitingFrom: input.data.waitingFrom ? new Date(input.data.waitingFrom) : undefined,
         leftOut: input.data.leftOut,
         leftOutFrom: input.data.leftOutFrom ? new Date(input.data.leftOutFrom) : undefined,
+        fullyGifted: input.data.fullyGifted,
       })
     : null;
   const log = await db.emailLog.findMany({

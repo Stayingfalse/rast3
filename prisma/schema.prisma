@@ -420,6 +420,10 @@ enum EmailKind {
   /// date, to members taking part: lists with no gift yet, here and in other
   /// groups (sent only once the owner approves the wording)
   NOBODY_LEFT_OUT
+  /// 13 Dec: once per organiser per group (ref = group id), when everyone
+  /// taking part in the group has had a gift this Christmas (sent only once
+  /// the owner approves the wording)
+  GROUP_FULLY_GIFTED
 }
 
 enum EmailStatus {

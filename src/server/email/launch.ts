@@ -1,13 +1,14 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 
 import { launchOf, openNowWhere, ownLaunchWithinWhere } from "~/server/group-launch";
+import { ungifted } from "~/server/nobody-left-out";
 import { driveStartsAt } from "~/server/season";
 import { launchStatus, PENDING_TOO_LONG_HOURS } from "~/server/launch-status";
 import { seasonRange } from "~/server/stamps";
 import { WALL_MIN_THANKS } from "~/server/wall";
 import { isTestAddress } from "./mailer";
 import { counted, engagedThisSeason, type Send } from "./rules";
-import { adminStatus, errorDigest, organiserDrive, organiserLive, organiserReferral, type StatusSummary } from "./templates";
+import { adminStatus, errorDigest, groupFullyGifted, organiserDrive, organiserLive, organiserReferral, type StatusSummary } from "./templates";
 import { errorsInHour, hourKey } from "~/utils/betterstack-logger";
 
 /**
@@ -314,6 +315,72 @@ export async function organiserReferralEmails(db: PrismaClient, { now, w, scope,
       organiserReferral(user.id, season, user.firstName, group, w.closesAt),
     );
     if (went(r)) sent++;
+  }
+  return sent;
+}
+
+/**
+ * "Fully gifted" (13 Dec): draft wording in docs/marketing/group-fully-gifted.md,
+ * off until the owner approves it.
+ */
+export const GROUP_FULLY_GIFTED_APPROVED = false;
+/** a group this small being "fully gifted" isn't news */
+const FULLY_GIFTED_MIN_MEMBERS = 3;
+
+/**
+ * "Fully gifted" (13 Dec): when everyone taking part in an open group (at
+ * least FULLY_GIFTED_MIN_MEMBERS people) has had a gift this Christmas, each
+ * organiser hears once, with how many lists in other groups are still
+ * waiting. Once per organiser per group per season (ref = group id).
+ */
+export async function groupFullyGiftedEmails(db: PrismaClient, { now, w, scope, send, went }: Ctx) {
+  const season = w.year;
+  if (now < w.opensAt || now > w.closesAt) return 0;
+  const open: Prisma.GroupWhereInput = { AND: [{ status: "ACTIVE", kind: { not: "TEAM" } }, openNowWhere(w, now)] };
+  const groups = await db.group.findMany({ where: open, select: { id: true, name: true } });
+  const taking = (groupId: string): Prisma.UserWhereInput => ({
+    profileCompleted: true,
+    amazonWishlistUrl: { not: null },
+    seasonCheckIns: { some: { season } },
+    memberships: { some: { groupId } },
+  });
+  let sent = 0;
+  let waitingElsewhere: number | null = null;
+  for (const group of groups) {
+    if (sent >= BATCH) break;
+    const members = await db.user.count({ where: taking(group.id) });
+    if (members < FULLY_GIFTED_MIN_MEMBERS) continue;
+    const waiting = await db.user.count({ where: { AND: [ungifted(season), { memberships: { some: { groupId: group.id } } }] } });
+    if (waiting > 0) continue;
+    const organisers = await db.membership.findMany({
+      where: {
+        groupId: group.id,
+        role: "ADMIN",
+        user: {
+          emailReminders: true,
+          email: { not: null },
+          AND: [scope],
+          emailLog: { none: { kind: "GROUP_FULLY_GIFTED", season, ref: group.id, ...counted } },
+        },
+      },
+      select: { user: { select: { id: true, email: true, firstName: true } } },
+    });
+    if (organisers.length === 0) continue;
+    // lists with no gift yet in any other open group (worked out once per run)
+    waitingElsewhere ??= await db.user.count({
+      where: { AND: [ungifted(season), { memberships: { some: { group: open } } }] },
+    });
+    for (const { user } of organisers) {
+      const r = await send(
+        db,
+        { id: user.id, email: user.email! },
+        "GROUP_FULLY_GIFTED",
+        season,
+        () => groupFullyGifted(user.id, season, user.firstName, group, members, waitingElsewhere!),
+        group.id,
+      );
+      if (went(r)) sent++;
+    }
   }
   return sent;
 }

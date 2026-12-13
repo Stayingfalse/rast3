@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import {
   createTRPCRouter,
@@ -26,6 +26,7 @@ import {
   seasonWindow,
 } from "~/server/season";
 import { openNowWhere } from "~/server/group-launch";
+import { nobodyLeftOutOn, pickUngifted } from "~/server/nobody-left-out";
 
 const HOUR = 60 * 60_000;
 // Picking up wishlists hands out other people's links, so cap how fast one
@@ -102,6 +103,19 @@ export const wishlistRouter = createTRPCRouter({
         return `/gift/${await giftPageFor(ctx.db, a.wishlistOwnerId, contextId, url)}`;
       };
       const links = await Promise.all(assignments.map(linkFor));
+      // 7 Dec: a list picked up in a group can come from another group
+      // ("nobody left out"): which owners are in the group it was picked up in
+      const inTheirGroup = new Set(
+        (
+          await ctx.db.membership.findMany({
+            where: {
+              userId: { in: assignments.filter((a) => a.groupId).map((a) => a.wishlistOwnerId) },
+              groupId: { in: [...new Set(assignments.flatMap((a) => (a.groupId ? [a.groupId] : [])))] },
+            },
+            select: { userId: true, groupId: true },
+          })
+        ).map((m) => `${m.groupId}:${m.userId}`),
+      );
 
       return assignments.map((a, i) => {
         const link = links[i] ?? null;
@@ -109,7 +123,9 @@ export const wishlistRouter = createTRPCRouter({
         const sameOrg = !!org && theirs.some((g) => g.id === org.group.id);
         const theirTeam = theirs.find((g) => g.kind === "TEAM");
         const from: "group" | "elsewhere" | "otherTeam" | "yourTeam" = a.groupId
-          ? "group"
+          ? inTheirGroup.has(`${a.groupId}:${a.wishlistOwnerId}`)
+            ? "group"
+            : "elsewhere"
           : !sameOrg
             ? "elsewhere"
             : team && theirTeam && theirTeam.id !== team.group.id
@@ -532,6 +548,73 @@ export const wishlistRouter = createTRPCRouter({
         });
       }
       return { count: created.count };
+    }),
+
+  /**
+   * "Nobody left out" (owner, 7 Dec): from 14 December, pick up one wishlist
+   * nobody has gifted yet this Christmas. From the group you're picking up in
+   * (null: your workplace) first, else from any other open group. See
+   * src/server/nobody-left-out.ts for the order.
+   */
+  claimUngifted: protectedProcedure
+    .use(requestLimit)
+    .input(z.object({ groupId: z.string().nullable() }))
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id;
+      const me = await ctx.db.user.findUnique({
+        where: { id: userId },
+        select: { email: true, profileCompleted: true, amazonWishlistUrl: true },
+      });
+      if (!nobodyLeftOutOn(me?.email)) {
+        throw new TRPCError({
+          code: "PRECONDITION_FAILED",
+          message: "This opens on 14 December.",
+        });
+      }
+      if (!me?.profileCompleted || !me.amazonWishlistUrl) {
+        throw new TRPCError({
+          code: "PRECONDITION_FAILED",
+          message: "Add your wishlist to your profile first, so others can pick you up too.",
+        });
+      }
+      let here: Prisma.UserWhereInput;
+      if (input.groupId) {
+        const membership = await ctx.db.membership.findUnique({
+          where: { groupId_userId: { groupId: input.groupId, userId } },
+          select: { group: { select: { kind: true, status: true } } },
+        });
+        if (!membership || !["FRIENDS", "COMMUNITY"].includes(membership.group.kind)) {
+          throw new TRPCError({ code: "FORBIDDEN", message: "You're not in that group." });
+        }
+        if (membership.group.status !== "ACTIVE") {
+          throw new TRPCError({
+            code: "PRECONDITION_FAILED",
+            message: "This group is waiting for approval, so gifting hasn't opened yet.",
+          });
+        }
+        await requireCanPickUp(ctx.db, userId, input.groupId);
+        here = inGroup(input.groupId);
+      } else {
+        const scope = await requireGiverScope(ctx.db, userId, { needTeam: false });
+        await requireCanPickUp(ctx.db, userId, scope.orgId);
+        here = inGroup(scope.orgId);
+      }
+      const pick = await pickUngifted(ctx.db, userId, here);
+      if (!pick) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Every wishlist has had a gift. Thank you, nobody's been left out!",
+        });
+      }
+      await ctx.db.wishlistAssignment.create({
+        data: {
+          assignedUserId: userId,
+          wishlistOwnerId: pick.ownerId,
+          groupId: input.groupId,
+          season: currentSeason(),
+        },
+      });
+      return { from: pick.from };
     }),
 
   markPurchase: protectedProcedure

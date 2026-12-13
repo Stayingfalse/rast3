@@ -11,6 +11,7 @@ import {
   seasonWindow,
 } from "~/server/season";
 import { launchOf, launchSelect } from "~/server/group-launch";
+import { nobodyLeftOutOn } from "~/server/nobody-left-out";
 
 /** Day 18: this season's dates and your yearly check-in. */
 export const seasonRouter = createTRPCRouter({
@@ -22,7 +23,7 @@ export const seasonRouter = createTRPCRouter({
       hasCheckedIn(ctx.db, userId, season),
       ctx.db.user.findUnique({
         where: { id: userId },
-        select: { amazonWishlistUrl: true, profileCompleted: true },
+        select: { amazonWishlistUrl: true, profileCompleted: true, email: true },
       }),
       ctx.db.membership.findMany({
         where: { userId, group: { kind: { not: "TEAM" } } },
@@ -51,6 +52,8 @@ export const seasonRouter = createTRPCRouter({
       phase: now > w.closesAt ? ("after" as const) : openNow ? ("open" as const) : ("before" as const),
       /** can you pick up anywhere right now (in at least one of your groups) */
       openNow,
+      /** 7 Dec: "pick up one nobody's gifted yet" is on (from 14 December) */
+      nobodyLeftOut: openNow && nobodyLeftOutOn(me?.email, now, season),
       /**
        * The last-order countdown (6 Nov), worked out here so the server
        * render and the browser show the same words

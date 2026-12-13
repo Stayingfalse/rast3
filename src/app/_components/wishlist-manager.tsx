@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { api } from "~/trpc/react";
 import { LastOrderBanner } from "./last-order-banner";
+import { NobodyLeftOutButton } from "./nobody-left-out";
 import { ParcelBoard } from "./parcels/parcel-board";
 import { Preloader } from "./preloader";
 import { ProfileSetupModal } from "./profile-setup-modal";
@@ -366,27 +367,38 @@ export function WishlistManager() {
                 it Gifted.
               </p>
             </div>
-            {assignments.length < 3 ? (
-              <button
-                type="button"
-                onClick={() => requestInitial.mutate()}
-                disabled={requestInitial.isPending}
-                className="btn-quiet text-frost shrink-0"
-              >
-                {requestInitial.isPending
-                  ? "Finding..."
-                  : "Try for more wishlists"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => requestAdditional.mutate({ count: 1 })}
-                disabled={requestAdditional.isPending}
-                className="btn-quiet text-frost shrink-0"
-              >
-                {requestAdditional.isPending ? "Finding..." : "Pick up another"}
-              </button>
-            )}
+            <div className="flex flex-wrap gap-3 sm:justify-end">
+              <NobodyLeftOutButton
+                groupId={null}
+                onPicked={() => {
+                  void refetch();
+                  void refetchStats();
+                }}
+              />
+              {assignments.length < 3 ? (
+                <button
+                  type="button"
+                  onClick={() => requestInitial.mutate()}
+                  disabled={requestInitial.isPending}
+                  className="btn-quiet text-frost shrink-0"
+                >
+                  {requestInitial.isPending
+                    ? "Finding..."
+                    : "Try for more wishlists"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => requestAdditional.mutate({ count: 1 })}
+                  disabled={requestAdditional.isPending}
+                  className="btn-quiet text-frost shrink-0"
+                >
+                  {requestAdditional.isPending
+                    ? "Finding..."
+                    : "Pick up another"}
+                </button>
+              )}
+            </div>
           </div>
 
           <ParcelBoard
@@ -397,7 +409,7 @@ export function WishlistManager() {
             }}
             routeOf={(a) =>
               a.from === "elsewhere"
-                ? "Another organisation"
+                ? "Another group"
                 : a.from === "otherTeam" && a.fromTeam
                   ? a.fromTeam
                   : "Your team"

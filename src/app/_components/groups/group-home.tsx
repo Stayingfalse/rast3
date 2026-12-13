@@ -7,6 +7,7 @@ import { memberCounts } from "~/lib/member-counts";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { LastOrderBanner } from "../last-order-banner";
 import { ParcelBoard } from "../parcels/parcel-board";
+import { NobodyLeftOutButton } from "../nobody-left-out";
 import { AffiliateNote } from "./affiliate-note";
 
 type Group = RouterOutputs["groups"]["mine"][number];
@@ -103,6 +104,7 @@ export function GroupHome({ group }: { group: Group }) {
           >
             {pick.isPending ? "Picking…" : first ? `Pick up ${FIRST_PICK} wishlists` : "Pick up another"}
           </button>
+          <NobodyLeftOutButton groupId={group.id} onPicked={refresh} />
           <Link href="/groups" className="btn-quiet text-frost">
             Invite people
           </Link>
@@ -118,7 +120,7 @@ export function GroupHome({ group }: { group: Group }) {
           </p>
         )
       ) : (
-        <ParcelBoard parcels={parcels} onChanged={refresh} routeOf={() => group.name} />
+        <ParcelBoard parcels={parcels} onChanged={refresh} routeOf={(p) => (p.from === "elsewhere" ? "Another group" : group.name)} />
       )}
     </section>
   );

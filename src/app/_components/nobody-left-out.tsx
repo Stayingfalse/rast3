@@ -48,10 +48,7 @@ export function NobodyLeftOutButton({
         {claim.isPending ? "Finding…" : "Pick up one nobody's gifted yet"}
       </button>
       {total !== null && (
-        <p
-          role="status"
-          className="text-frost-soft w-full text-sm sm:order-last"
-        >
+        <p role="status" className="text-frost-soft order-last w-full text-sm">
           {total === 0 ? (
             "Everyone taking part has had a gift. Nobody left out!"
           ) : (

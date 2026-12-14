@@ -93,6 +93,15 @@ test("picks lists with no gift: no problem first, then fewest holders, then othe
   await page.getByRole("tab", { name: `E2E Left Out ${p}` }).click();
   const button = page.getByRole("button", { name: "Pick up one nobody's gifted yet" });
   await expect(button).toBeVisible();
+  // the counter (13 Dec): Bo, Cy and Ed have no gift yet (Di has; Sam isn't counted)
+  const counts = (await unwrap(await query(page.request, "wishlist.waitingCounts", { groupId: g.id }))) as {
+    here: number;
+    elsewhere: number;
+  };
+  expect(counts.here).toBe(3);
+  await expect(page.getByRole("status").filter({ hasText: /still waiting for a\s+first gift/ })).toContainText(
+    `${3 + counts.elsewhere} people`,
+  );
   await settle(page);
   await snap(page, testInfo, "nobody-left-out-button");
 

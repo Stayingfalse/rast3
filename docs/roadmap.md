@@ -2535,3 +2535,16 @@ that don't touch the data model. Known items to include:
     14 Dec); then this email's wording.
   - **Next (nightly, 14 Dec):** check "Nobody left out" went live on prod if
     #138 is merged; otherwise the owner's answers.
+- **13 Dec (owner): #138 and #139 merged**, deployed to prod (35
+  migrations). Both emails stay off until the owner approves their wording.
+- **Nightly run, 14 Dec: the "still waiting" counter.** "Nobody left out" is
+  live on prod (no errors since the deploy). Beside its button, one line:
+  "**N people** still waiting for a first gift: X here, Y in other groups"
+  (you're never counted), or "Everyone taking part has had a gift. Nobody
+  left out!" when N is 0. `wishlist.waitingCounts`, `waitingCounts` in
+  `src/server/nobody-left-out.ts`; it updates after each pick-up. Shown only
+  while the button is on. Spec `nobody-left-out`.
+  - **Waiting on the owner:** the wording of the two emails
+    (`docs/marketing/nobody-left-out.md`, `docs/marketing/group-fully-gifted.md`).
+  - **Next (nightly, 15 Dec):** the owner's answers; otherwise the backlog
+    item the owner picks.

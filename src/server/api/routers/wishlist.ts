@@ -26,7 +26,7 @@ import {
   seasonWindow,
 } from "~/server/season";
 import { openNowWhere } from "~/server/group-launch";
-import { nobodyLeftOutOn, pickUngifted } from "~/server/nobody-left-out";
+import { nobodyLeftOutOn, pickUngifted, waitingCounts } from "~/server/nobody-left-out";
 
 const HOUR = 60 * 60_000;
 // Picking up wishlists hands out other people's links, so cap how fast one
@@ -556,6 +556,31 @@ export const wishlistRouter = createTRPCRouter({
    * (null: your workplace) first, else from any other open group. See
    * src/server/nobody-left-out.ts for the order.
    */
+  /**
+   * 13 Dec: the counter beside "Pick up one nobody's gifted yet": people
+   * still waiting for a first gift, here and in other open groups. Null
+   * while the button is off for you.
+   */
+  waitingCounts: protectedProcedure
+    .input(z.object({ groupId: z.string().nullable() }))
+    .query(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id;
+      const me = await ctx.db.user.findUnique({ where: { id: userId }, select: { email: true } });
+      if (!nobodyLeftOutOn(me?.email)) return null;
+      let here: Prisma.UserWhereInput | null = null;
+      if (input.groupId) {
+        const m = await ctx.db.membership.findUnique({
+          where: { groupId_userId: { groupId: input.groupId, userId } },
+          select: { userId: true },
+        });
+        if (m) here = inGroup(input.groupId);
+      } else {
+        const { org } = await getWorkplace(ctx.db, userId);
+        if (org) here = inGroup(org.group.id);
+      }
+      return waitingCounts(ctx.db, userId, here);
+    }),
+
   claimUngifted: protectedProcedure
     .use(requestLimit)
     .input(z.object({ groupId: z.string().nullable() }))

@@ -127,3 +127,31 @@ export async function pickUngifted(
   const other = rankUngifted(far)[0];
   return other ? { ownerId: other.id, from: "elsewhere" } : null;
 }
+
+/**
+ * The counter beside the button (13 Dec): people still waiting for a first
+ * gift this Christmas, in the group you're picking up in (null: your
+ * workplace) and in every other open group. You're never counted.
+ */
+export async function waitingCounts(
+  db: PrismaClient,
+  userId: string,
+  here: Prisma.UserWhereInput | null,
+  now = new Date(),
+) {
+  const season = currentSeason();
+  const w = await seasonWindow(db, season);
+  const notMe: Prisma.UserWhereInput = { id: { not: userId } };
+  const inOpenGroup: Prisma.UserWhereInput = {
+    memberships: {
+      some: { group: { AND: [{ status: "ACTIVE" }, openNowWhere(w, now)] } },
+    },
+  };
+  const [near, all] = await Promise.all([
+    here
+      ? db.user.count({ where: { AND: [notMe, ungifted(season), here] } })
+      : Promise.resolve(0),
+    db.user.count({ where: { AND: [notMe, ungifted(season), inOpenGroup] } }),
+  ]);
+  return { here: near, elsewhere: Math.max(0, all - near) };
+}

@@ -195,6 +195,10 @@ Suggestions beyond the brief, to schedule when the owner agrees:
   corner, to bring the franking device back into the lockup (finish-review idea,
   18 Oct).
 - **Nobody left out**: highlight wishlists with no gifts yet as the season ends, and let generous members (or the org, via CSR budget) pick them up.
+- **Late gifts welcome** (idea, 15 Dec): a toggle on a wishlist, "Happy to
+  get a gift after Christmas". After the last-order date, "Pick up one
+  nobody's gifted yet" keeps going, but only to those lists, so nobody gets
+  a parcel they didn't expect and January still has kind acts in it.
 
 ## Log
 
@@ -2548,3 +2552,23 @@ that don't touch the data model. Known items to include:
     (`docs/marketing/nobody-left-out.md`, `docs/marketing/group-fully-gifted.md`).
   - **Next (nightly, 15 Dec):** the owner's answers; otherwise the backlog
     item the owner picks.
+- **14 Dec (owner): #140 merged** (the "still waiting" counter), deployed to
+  prod (healthy, 35 migrations).
+- **Nightly run, 15 Dec: full regression on dev, no new feature.** No owner
+  answers and no backlog item picked, and the backlog is nearly empty (the
+  calendar file, session refresh race, share-card views and arrival tracking
+  are all built). So a quiet day before the Christmas peak:
+  - Full e2e suite against dev (`a8fa936`, the same code as prod): 388
+    passed on desktop and mobile, none failed.
+  - Prod, last 24 hours: no errors. Warnings: 3 "harmless race" database
+    write conflicts and 3 Auth.js "Cannot parse action at /api/auth/config"
+    (requests to a path Auth.js doesn't serve; already a warning).
+  - Runner note: dev's `TEST_LOGIN_SECRET` is stored in quotes; strip them
+    before passing it as `E2E_TEST_LOGIN_SECRET`, or every test-login call
+    gets a 404.
+  - **Waiting on the owner:** the wording of the two emails
+    (`docs/marketing/nobody-left-out.md`, `docs/marketing/group-fully-gifted.md`).
+    The "nobody left out" email stops by itself at the last-order date, so
+    it is only useful if approved before then.
+  - **Next (nightly, 16 Dec):** the owner's answers; otherwise the backlog
+    item the owner picks (suggested: "late gifts welcome", below).

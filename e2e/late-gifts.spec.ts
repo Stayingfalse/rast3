@@ -11,8 +11,8 @@ import {
 
 /**
  * "Late gifts welcome" (16 Dec): from 14 December, anyone with a wishlist
- * this Christmas can tick "Happy to get a gift after Christmas". From the
- * last-order date their list comes first for "Pick up one nobody's gifted
+ * this Christmas, in an approved group, can tick "Happy to get a gift
+ * after Christmas". From the last-order date their list comes first for "Pick up one nobody's gifted
  * yet" (the ranking itself is `rankUngifted`; the last-order date is global
  * on dev, so this spec doesn't move it). Test users get the card before
  * 14 December on dev; real members don't.
@@ -48,7 +48,7 @@ test("a member with a list says a gift after Christmas is fine; without a list t
     await unwrap(await query(page.request, "profile.lateGifts")),
   ).toBeNull();
 
-  // With a wishlist this Christmas: the card, unticked
+  // With a wishlist this Christmas...
   await loginAs(page, { email: `late-ann-${p}@${E}` });
   expect(
     (
@@ -58,6 +58,18 @@ test("a member with a list says a gift after Christmas is fine; without a list t
         lastName: "Late",
         amazonWishlistUrl:
           "https://www.amazon.co.uk/hz/wishlist/ls/E2ELATEGIFT1",
+      })
+    ).status(),
+  ).toBe(200);
+  // ...but in no group yet: nobody can pick it up, so no card
+  expect(
+    await unwrap(await query(page.request, "profile.lateGifts")),
+  ).toBeNull();
+  expect(
+    (
+      await mutate(page.request, "groups.create", {
+        name: `E2E Late ${p}`,
+        kind: "FRIENDS",
       })
     ).status(),
   ).toBe(200);

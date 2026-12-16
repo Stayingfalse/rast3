@@ -117,7 +117,7 @@ export const profileRouter = createTRPCRouter({
    */
   /**
    * "Late gifts welcome" (16 Dec): from 14 December until gifting closes,
-   * anyone with a wishlist in this Christmas can say a gift arriving after
+   * anyone with a wishlist in this Christmas, in an approved group, can say a gift arriving after
    * Christmas is fine. From the last-order date their list comes first for
    * "Pick up one nobody's gifted yet". Shown to everyone with a list,
    * whether or not a gift is on its way, so it never hints at a surprise.
@@ -132,6 +132,8 @@ export const profileRouter = createTRPCRouter({
         profileCompleted: true,
         amazonWishlistUrl: { not: null },
         ...checkedIn(season),
+        // in an approved group, so someone can pick their list up
+        memberships: { some: { group: { status: "ACTIVE" } } },
       },
       select: { email: true, lateGiftsSeason: true },
     });

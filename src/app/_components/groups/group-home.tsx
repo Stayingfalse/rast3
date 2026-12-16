@@ -26,7 +26,13 @@ export function GroupHome({ group }: { group: Group }) {
   const { data: parcels, isLoading } = api.wishlist.getMyAssignments.useQuery({
     groupId: group.id,
   });
-  const refresh = () => void utils.wishlist.getMyAssignments.invalidate({ groupId: group.id });
+  // Cancel a load still in flight first: on a tab's first load there's no
+  // data yet, and React Query would reuse that load (started before the
+  // change) instead of fetching again, so a quick pick-up looked lost.
+  const refresh = () =>
+    void utils.wishlist.getMyAssignments
+      .cancel({ groupId: group.id })
+      .then(() => utils.wishlist.getMyAssignments.invalidate({ groupId: group.id }));
   const pick = api.wishlist.requestFromGroup.useMutation({
     onSuccess: (r) => {
       toast.success(r.count === 1 ? "Wishlist picked up" : `${r.count} wishlists picked up`);

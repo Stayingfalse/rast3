@@ -195,10 +195,12 @@ Suggestions beyond the brief, to schedule when the owner agrees:
   corner, to bring the franking device back into the lockup (finish-review idea,
   18 Oct).
 - **Nobody left out**: highlight wishlists with no gifts yet as the season ends, and let generous members (or the org, via CSR budget) pick them up.
-- **Late gifts welcome** (idea, 15 Dec): a toggle on a wishlist, "Happy to
-  get a gift after Christmas". After the last-order date, "Pick up one
-  nobody's gifted yet" keeps going, but only to those lists, so nobody gets
-  a parcel they didn't expect and January still has kind acts in it.
+- **Late gifts welcome**: built 16 Dec (see the log), as a priority rather
+  than a filter.
+- **Late-gift count for organisers** (idea, 16 Dec): after last orders, the
+  organiser console's "still waiting" line could say how many of those
+  members welcome a late gift, so the group's chat message can say "these
+  are happy to wait".
 
 ## Log
 
@@ -2572,3 +2574,26 @@ that don't touch the data model. Known items to include:
     it is only useful if approved before then.
   - **Next (nightly, 16 Dec):** the owner's answers; otherwise the backlog
     item the owner picks (suggested: "late gifts welcome", below).
+- **Nightly run, 16 Dec: "late gifts welcome"** (the 15 Dec backlog idea,
+  changed). From 14 December, a member with a wishlist in an approved group
+  sees "After Christmas is fine too" on the home page, with one tickbox,
+  "Happy to get a gift after Christmas". From the day after the last-order
+  date, "Pick up one nobody's gifted yet" puts those lists first (after "no
+  reported problem", before "fewest holders"). Nobody's list is held back.
+  - **Changed from the idea:** the idea was to hand out *only* those lists
+    after last orders. The site already tells Santas then that "Gifts that
+    arrive in the New Year are still random acts", so a filter would go
+    against it and leave people out. A priority does not.
+  - **No surprise spoiled:** the card shows whether or not a gift is on its
+    way (gifts to you stay hidden for a few days), so it never hints at one.
+  - Saved per Christmas (`User.lateGiftsSeason`, migration
+    `20261216060000_late_gifts`), so next year starts unticked.
+    `profile.lateGifts`, `profile.setLateGifts`, `pastLastOrder` and
+    `rankUngifted` in `src/server/nobody-left-out.ts`. Spec `late-gifts`.
+    The ranking was checked with a script against `rankUngifted`; the
+    last-order date is global on dev, so the spec doesn't move it.
+  - **Waiting on the owner:** merge #141 (roadmap) and this PR; the wording
+    of the two emails (`docs/marketing/nobody-left-out.md`,
+    `docs/marketing/group-fully-gifted.md`).
+  - **Next (nightly, 17 Dec):** the owner's answers; otherwise the backlog
+    item the owner picks.

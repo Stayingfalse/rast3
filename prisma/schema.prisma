@@ -86,6 +86,10 @@ model User {
   lastSeenAt           DateTime?
   /// confirmed they're 16 or over (new profiles from 31 Oct 2026)
   ageConfirmedAt       DateTime?
+  /// 16 Dec: the Christmas (season year) they said a gift after Christmas
+  /// is welcome; from the last-order date their list comes first for
+  /// "Pick up one nobody's gifted yet"
+  lateGiftsSeason      Int?
 
   @@index([lastSeenAt])
 }

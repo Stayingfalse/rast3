@@ -2,6 +2,7 @@ import { AuthShowcase } from "~/app/_components/auth-showcase";
 import { KudosFeed } from "~/app/_components/kudos-feed";
 import { GiftingSwitcher } from "~/app/_components/groups/gifting-switcher";
 import { GiftsToYou } from "~/app/_components/gifts-to-you";
+import { LateGifts } from "~/app/_components/late-gifts";
 import { SeasonGate } from "~/app/_components/season-gate";
 import { WishlistManager } from "~/app/_components/wishlist-manager";
 import { getSession } from "~/server/auth";
@@ -64,6 +65,7 @@ export default async function Home({
     api.wishlist.getMyAssignments.prefetch(),
     api.wishlist.getAssignmentStats.prefetch(),
     api.wishlist.giftsToMe.prefetch(),
+    api.profile.lateGifts.prefetch(),
     api.stamps.getMyAlbum.prefetch(),
     api.share.myGroups.prefetch(),
     api.kudos.getRecommendedScope.prefetch(),
@@ -82,6 +84,7 @@ export default async function Home({
           </GiftingSwitcher>
         </SeasonGate>
         <GiftsToYou />
+        <LateGifts />
         <StampAlbum />
         <GroupTotals />
         <div id="kudos-section" className="w-full">

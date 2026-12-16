@@ -2592,6 +2592,13 @@ that don't touch the data model. Known items to include:
     `rankUngifted` in `src/server/nobody-left-out.ts`. Spec `late-gifts`.
     The ranking was checked with a script against `rankUngifted`; the
     last-order date is global on dev, so the spec doesn't move it.
+  - **Fix found along the way (also on prod):** a pick-up made while a
+    group tab's first parcel load was still on its way came back empty
+    until a reload. React Query reuses a load that has no data yet instead
+    of fetching again, and that load was sent before the pick-up. Now the
+    load is cancelled first (`refresh` in `groups/group-home.tsx`). Seen as
+    a dev CI failure in `group-home`; reproduced with spec `pick-up-race`,
+    which holds that load's answer back.
   - **Waiting on the owner:** merge #141 (roadmap) and this PR; the wording
     of the two emails (`docs/marketing/nobody-left-out.md`,
     `docs/marketing/group-fully-gifted.md`).

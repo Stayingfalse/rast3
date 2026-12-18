@@ -195,6 +195,12 @@ Suggestions beyond the brief, to schedule when the owner agrees:
   corner, to bring the franking device back into the lockup (finish-review idea,
   18 Oct).
 - **Nobody left out**: highlight wishlists with no gifts yet as the season ends, and let generous members (or the org, via CSR budget) pick them up.
+- **Late gifts welcome**: built 16 Dec (see the log), as a priority rather
+  than a filter.
+- **Late-gift count for organisers** (idea, 16 Dec): after last orders, the
+  organiser console's "still waiting" line could say how many of those
+  members welcome a late gift, so the group's chat message can say "these
+  are happy to wait".
 
 ## Log
 
@@ -2547,4 +2553,54 @@ that don't touch the data model. Known items to include:
   - **Waiting on the owner:** the wording of the two emails
     (`docs/marketing/nobody-left-out.md`, `docs/marketing/group-fully-gifted.md`).
   - **Next (nightly, 15 Dec):** the owner's answers; otherwise the backlog
+    item the owner picks.
+- **14 Dec (owner): #140 merged** (the "still waiting" counter), deployed to
+  prod (healthy, 35 migrations).
+- **Nightly run, 15 Dec: full regression on dev, no new feature.** No owner
+  answers and no backlog item picked, and the backlog is nearly empty (the
+  calendar file, session refresh race, share-card views and arrival tracking
+  are all built). So a quiet day before the Christmas peak:
+  - Full e2e suite against dev (`a8fa936`, the same code as prod): 388
+    passed on desktop and mobile, none failed.
+  - Prod, last 24 hours: no errors. Warnings: 3 "harmless race" database
+    write conflicts and 3 Auth.js "Cannot parse action at /api/auth/config"
+    (requests to a path Auth.js doesn't serve; already a warning).
+  - Runner note: dev's `TEST_LOGIN_SECRET` is stored in quotes; strip them
+    before passing it as `E2E_TEST_LOGIN_SECRET`, or every test-login call
+    gets a 404.
+  - **Waiting on the owner:** the wording of the two emails
+    (`docs/marketing/nobody-left-out.md`, `docs/marketing/group-fully-gifted.md`).
+    The "nobody left out" email stops by itself at the last-order date, so
+    it is only useful if approved before then.
+  - **Next (nightly, 16 Dec):** the owner's answers; otherwise the backlog
+    item the owner picks (suggested: "late gifts welcome", below).
+- **Nightly run, 16 Dec: "late gifts welcome"** (the 15 Dec backlog idea,
+  changed). From 14 December, a member with a wishlist in an approved group
+  sees "After Christmas is fine too" on the home page, with one tickbox,
+  "Happy to get a gift after Christmas". From the day after the last-order
+  date, "Pick up one nobody's gifted yet" puts those lists first (after "no
+  reported problem", before "fewest holders"). Nobody's list is held back.
+  - **Changed from the idea:** the idea was to hand out *only* those lists
+    after last orders. The site already tells Santas then that "Gifts that
+    arrive in the New Year are still random acts", so a filter would go
+    against it and leave people out. A priority does not.
+  - **No surprise spoiled:** the card shows whether or not a gift is on its
+    way (gifts to you stay hidden for a few days), so it never hints at one.
+  - Saved per Christmas (`User.lateGiftsSeason`, migration
+    `20261216060000_late_gifts`), so next year starts unticked.
+    `profile.lateGifts`, `profile.setLateGifts`, `pastLastOrder` and
+    `rankUngifted` in `src/server/nobody-left-out.ts`. Spec `late-gifts`.
+    The ranking was checked with a script against `rankUngifted`; the
+    last-order date is global on dev, so the spec doesn't move it.
+  - **Fix found along the way (also on prod):** a pick-up made while a
+    group tab's first parcel load was still on its way came back empty
+    until a reload. React Query reuses a load that has no data yet instead
+    of fetching again, and that load was sent before the pick-up. Now the
+    load is cancelled first (`refresh` in `groups/group-home.tsx`). Seen as
+    a dev CI failure in `group-home`; reproduced with spec `pick-up-race`,
+    which holds that load's answer back.
+  - **Waiting on the owner:** merge #141 (roadmap) and this PR; the wording
+    of the two emails (`docs/marketing/nobody-left-out.md`,
+    `docs/marketing/group-fully-gifted.md`).
+  - **Next (nightly, 17 Dec):** the owner's answers; otherwise the backlog
     item the owner picks.

@@ -3,7 +3,8 @@ import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import { cantDelete, deleteAccount } from "~/server/account";
 import { getWorkplace } from "~/server/groups";
-import { checkIn } from "~/server/season";
+import { nobodyLeftOutOn } from "~/server/nobody-left-out";
+import { checkedIn, checkIn, currentSeason, seasonWindow } from "~/server/season";
 
 import { amazonWishlistRegex, cleanWishlistUrl, WISHLIST_HINT } from "~/lib/wishlist";
 
@@ -114,6 +115,45 @@ export const profileRouter = createTRPCRouter({
    * Day 30: delete your own account and everything that's yours. You type
    * "delete" to confirm. Site admins hand over their admin access first.
    */
+  /**
+   * "Late gifts welcome" (16 Dec): from 14 December until gifting closes,
+   * anyone with a wishlist in this Christmas, in an approved group, can say a gift arriving after
+   * Christmas is fine. From the last-order date their list comes first for
+   * "Pick up one nobody's gifted yet". Shown to everyone with a list,
+   * whether or not a gift is on its way, so it never hints at a surprise.
+   * Null when it isn't on offer.
+   */
+  lateGifts: protectedProcedure.query(async ({ ctx }) => {
+    const season = currentSeason();
+    const now = new Date();
+    const me = await ctx.db.user.findFirst({
+      where: {
+        id: ctx.session.user.id,
+        profileCompleted: true,
+        amazonWishlistUrl: { not: null },
+        ...checkedIn(season),
+        // in an approved group, so someone can pick their list up
+        memberships: { some: { group: { status: "ACTIVE" } } },
+      },
+      select: { email: true, lateGiftsSeason: true },
+    });
+    if (!me || !nobodyLeftOutOn(me.email, now, season)) return null;
+    const w = await seasonWindow(ctx.db, season);
+    if (now > w.closesAt) return null;
+    return { welcome: me.lateGiftsSeason === season };
+  }),
+
+  setLateGifts: protectedProcedure
+    .input(z.object({ welcome: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const season = currentSeason();
+      await ctx.db.user.update({
+        where: { id: ctx.session.user.id },
+        data: { lateGiftsSeason: input.welcome ? season : null },
+      });
+      return { welcome: input.welcome };
+    }),
+
   deleteAccount: protectedProcedure
     .input(z.object({ confirm: z.string() }))
     .mutation(async ({ ctx, input }) => {

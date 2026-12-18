@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 
+import { ukYmd } from "~/lib/last-order";
 import { openNowWhere } from "~/server/group-launch";
 import { checkedIn, currentSeason, seasonWindow } from "~/server/season";
 import { TEST_EMAIL_DOMAIN } from "~/server/utils/test-auth";
@@ -10,8 +11,10 @@ import { TEST_EMAIL_DOMAIN } from "~/server/utils/test-auth";
  *   1. lists from the group they're picking up in come first; when every
  *      list there has a gift, lists from any other open group,
  *   2. then lists nobody has reported a problem with,
- *   3. then the fewest people holding the list right now,
- *   4. then at random.
+ *   3. after the last-order date, lists whose owners said a gift after
+ *      Christmas is welcome (16 Dec),
+ *   4. then the fewest people holding the list right now,
+ *   5. then at random.
  * Buyers still never see whose list it is.
  */
 
@@ -45,8 +48,16 @@ export const ungifted = (season = currentSeason()): Prisma.UserWhereInput => ({
   ownedWishlist: { none: { season, purchases: { isNot: null } } },
 });
 
+/**
+ * After the last-order date (the UK day after it): from then, lists whose
+ * owners welcome a gift after Christmas come first (16 Dec).
+ */
+export const pastLastOrder = (lastOrderAt: Date | null, now = new Date()) =>
+  !!lastOrderAt && ukYmd(now) > ukYmd(lastOrderAt);
+
 const candidateFields = (season: number) => ({
   id: true,
+  lateGiftsSeason: true,
   ownedWishlist: {
     where: { season },
     select: {
@@ -59,6 +70,7 @@ const candidateFields = (season: number) => ({
 
 type Candidate = {
   id: string;
+  lateGiftsSeason: number | null;
   ownedWishlist: {
     isActive: boolean;
     purchases: { id: string } | null;
@@ -66,16 +78,30 @@ type Candidate = {
   }[];
 };
 
-/** Lists with no reported problem first, then fewest holders, then at random. */
-export function rankUngifted<T extends Candidate>(candidates: T[]): T[] {
+/**
+ * Lists with no reported problem first; then, when `lateSeason` is given
+ * (after the last-order date), lists whose owners welcome a gift after
+ * Christmas this season; then fewest holders; then at random.
+ */
+export function rankUngifted<T extends Candidate>(
+  candidates: T[],
+  lateSeason: number | null = null,
+): T[] {
   return candidates
     .map((c) => ({
       c,
       problem: c.ownedWishlist.some((a) => a.reports.length > 0) ? 1 : 0,
+      late: lateSeason !== null && c.lateGiftsSeason !== lateSeason ? 1 : 0,
       holders: c.ownedWishlist.filter((a) => a.isActive && !a.purchases).length,
       r: Math.random(),
     }))
-    .sort((a, b) => a.problem - b.problem || a.holders - b.holders || a.r - b.r)
+    .sort(
+      (a, b) =>
+        a.problem - b.problem ||
+        a.late - b.late ||
+        a.holders - b.holders ||
+        a.r - b.r,
+    )
     .map((x) => x.c);
 }
 
@@ -98,14 +124,15 @@ export async function pickUngifted(
   const notMine: Prisma.UserWhereInput = {
     id: { notIn: [userId, ...held.map((h) => h.wishlistOwnerId)] },
   };
+  const w = await seasonWindow(db, season);
+  const lateSeason = pastLastOrder(w.lastOrderAt, now) ? season : null;
   const near = await db.user.findMany({
     where: { AND: [notMine, ungifted(season), here] },
     select: candidateFields(season),
   });
-  const best = rankUngifted(near)[0];
+  const best = rankUngifted(near, lateSeason)[0];
   if (best) return { ownerId: best.id, from: "here" };
 
-  const w = await seasonWindow(db, season);
   const far = await db.user.findMany({
     where: {
       AND: [
@@ -124,7 +151,7 @@ export async function pickUngifted(
     },
     select: candidateFields(season),
   });
-  const other = rankUngifted(far)[0];
+  const other = rankUngifted(far, lateSeason)[0];
   return other ? { ownerId: other.id, from: "elsewhere" } : null;
 }
 

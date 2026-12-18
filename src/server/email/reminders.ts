@@ -57,10 +57,10 @@ const stillWaitingFrom = (season: number) => new Date(Date.UTC(season, 11, 10, 8
 /**
  * "Nobody left out" (7 Dec): from 14 December until the last-order date (or
  * gifting closes), once, to members taking part this Christmas, while lists
- * are still waiting for a first gift. Draft wording in
- * docs/marketing/nobody-left-out.md: off until the owner approves it.
+ * are still waiting for a first gift. Wording in
+ * docs/marketing/nobody-left-out.md: approved by the owner on 18 Dec.
  */
-export const NOBODY_LEFT_OUT_APPROVED = false;
+export const NOBODY_LEFT_OUT_APPROVED = true;
 /** per kind per run, to stay well inside SMTP sending limits */
 const BATCH = 100;
 /** failed sends in a row that stop a run (SMTP down or misconfigured); the next run retries */

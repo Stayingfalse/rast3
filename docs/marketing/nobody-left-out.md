@@ -1,7 +1,7 @@
-# "Nobody left out" email (draft, waiting for the owner's approval, 8 Dec 2026)
+# "Nobody left out" email (approved by the owner, 18 Dec 2026)
 
-Built and tested, but sending is off (`NOBODY_LEFT_OUT_APPROVED = false` in
-`src/server/email/reminders.ts`) until the owner approves the wording.
+Drafted 8 Dec. Sending is on (`NOBODY_LEFT_OUT_APPROVED = true` in
+`src/server/email/reminders.ts`), until the last-order date.
 
 **Who:** members taking part this Christmas who are in at least one open group
 (workplace, community or friends), while at least one list in an open group

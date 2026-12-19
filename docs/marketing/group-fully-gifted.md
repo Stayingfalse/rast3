@@ -1,7 +1,7 @@
-# "Fully gifted" email to organisers (draft, waiting for the owner's approval, 13 Dec 2026)
+# "Fully gifted" email to organisers (approved by the owner, 18 Dec 2026)
 
-Built and tested, but sending is off (`GROUP_FULLY_GIFTED_APPROVED = false` in
-`src/server/email/launch.ts`) until the owner approves the wording.
+Drafted 13 Dec. Sending is on (`GROUP_FULLY_GIFTED_APPROVED = true` in
+`src/server/email/launch.ts`).
 
 **Who:** each organiser of an open group (workplace, community or friends)
 where everyone taking part this Christmas has had a gift. Only groups with at

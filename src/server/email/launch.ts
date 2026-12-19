@@ -320,10 +320,10 @@ export async function organiserReferralEmails(db: PrismaClient, { now, w, scope,
 }
 
 /**
- * "Fully gifted" (13 Dec): draft wording in docs/marketing/group-fully-gifted.md,
- * off until the owner approves it.
+ * "Fully gifted" (13 Dec): wording in docs/marketing/group-fully-gifted.md,
+ * approved by the owner on 18 Dec.
  */
-export const GROUP_FULLY_GIFTED_APPROVED = false;
+export const GROUP_FULLY_GIFTED_APPROVED = true;
 /** a group this small being "fully gifted" isn't news */
 const FULLY_GIFTED_MIN_MEMBERS = 3;
 

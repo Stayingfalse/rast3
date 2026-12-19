@@ -2604,3 +2604,10 @@ that don't touch the data model. Known items to include:
     `docs/marketing/group-fully-gifted.md`).
   - **Next (nightly, 17 Dec):** the owner's answers; otherwise the backlog
     item the owner picks.
+- **18 Dec (owner): "Approve and Merge".** #142 merged (late gifts welcome,
+  the group pick-up race fix); #141 closed (its roadmap change was in #142).
+  Both email wordings approved: "Nobody left out" (`NOBODY_LEFT_OUT_APPROVED`,
+  sends once, until the last-order date) and "Everyone in your group has had
+  a gift" to organisers (`GROUP_FULLY_GIFTED_APPROVED`) are switched on.
+  - **Next (nightly, 19 Dec):** check the first sends of both emails on prod
+    (Admin › Status, errors); then the backlog item the owner picks.

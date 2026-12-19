@@ -57,6 +57,23 @@ async function getCachedDbProviders() {
   return dbProvidersCache;
 }
 
+/**
+ * A sign-in callback opened with nothing in it (19 Dec): a scanner trying
+ * /api/auth/callback/google and /callback/nodemailer bare, twice in ten
+ * seconds, set off the error alert. Google always sends parameters back
+ * and a sign-in link always carries its token, so neither is a member's
+ * failed sign-in. A Google reply *with* parameters but no "iss" stays an
+ * error (7 Dec: it can be a real set-up problem).
+ */
+export const emptyCallback = (error: Error) => {
+  if ((error as { type?: string }).type !== "CallbackRouteError") return false;
+  const cause = (error as { cause?: { provider?: string; parameters?: unknown; err?: Error } }).cause;
+  if (!cause) return false;
+  if (cause.provider === "nodemailer") return !!cause.err?.message?.startsWith("Missing token");
+  const p = cause.parameters;
+  return p !== null && typeof p === "object" && Object.keys(p).length === 0;
+};
+
 export async function createDynamicAuthConfig(): Promise<NextAuthConfig> {
   const providers: Provider[] = [];
 
@@ -359,7 +376,8 @@ export async function createDynamicAuthConfig(): Promise<NextAuthConfig> {
           type === "Verification" ||
           type === "UnknownAction" ||
           type === "InvalidCheck" ||
-          `${JSON.stringify(errorDetail(error))} ${error.message}`.includes("Too many sign-in emails");
+          `${JSON.stringify(errorDetail(error))} ${error.message}`.includes("Too many sign-in emails") ||
+          emptyCallback(error);
         (theirs ? logger.warn.bind(logger) : logger.error.bind(logger))(
           { detail: clean(errorDetail(error)) },
           `Auth.js ${theirs ? "warning" : "error"}: ${error.message || error.name}`,

@@ -2611,3 +2611,19 @@ that don't touch the data model. Known items to include:
   a gift" to organisers (`GROUP_FULLY_GIFTED_APPROVED`) are switched on.
   - **Next (nightly, 19 Dec):** check the first sends of both emails on prod
     (Admin › Status, errors); then the backlog item the owner picks.
+- **19 Dec (owner): Better Stack errors after the emails went on.**
+  - **Reminder emails, 10:45 UTC:** the first run with "nobody left out" on
+    tried a batch of emails, and Gmail answered `454 4.7.0 Too many login
+    attempts` for every one: the reminder mailer had no pool, so nodemailer
+    logged in to Gmail again for each message. The run stopped after 3
+    failures, the hourly email-server check hit the same block, and both
+    heartbeats went down. Sign-in links use the same Gmail account, so they
+    were at risk while the block lasted. Fix: one pooled connection, one
+    login, up to 100 messages, at most 30 a minute (`POOL` in
+    `src/server/email/mailer.ts`). Checked against a local SMTP server: 10
+    emails took 10 logins before, 1 after.
+  - **Sign-in errors, 11:02 UTC:** a scanner opened the Google and email-link
+    sign-in callbacks with nothing in them, twice in ten seconds (4 errors:
+    the alert). A Google callback with no parameters, or a link with no
+    token, is now a warning (`emptyCallback` in `src/server/auth-dynamic.ts`).
+    A Google reply with parameters but no "iss" stays an error.

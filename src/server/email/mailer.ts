@@ -29,14 +29,33 @@ type Db = Pick<PrismaClient, "emailLog">;
  * there (e.g. a new Gmail authorisation) is picked up without a restart.
  */
 const SETTINGS_TTL = 5 * 60_000;
+/**
+ * One pooled connection, one login (19 Dec). Without a pool nodemailer logs
+ * in again for every message: the first big run ("nobody left out", up to
+ * 100 emails) made ~100 Gmail logins in seconds, and Gmail answered "454
+ * 4.7.0 Too many login attempts" for every send, sign-in links included.
+ * Now one connection sends up to 100 messages, at most 30 a minute.
+ */
+export const POOL = {
+  pool: true,
+  maxConnections: 1,
+  maxMessages: 100,
+  rateDelta: 60_000,
+  rateLimit: 30,
+} as const;
 let cached: { at: number; value: { transport: Transporter; from: string | undefined } | null } | null =
   null;
 async function getTransport() {
   if (cached && Date.now() - cached.at < SETTINGS_TTL) return cached.value;
   const settings = await emailSettings();
+  // the old pool's connection is closed once its queue is sent
+  cached?.value?.transport.close();
   cached = {
     at: Date.now(),
-    value: settings && { transport: createTransport(settings.server), from: settings.from },
+    value: settings && {
+      transport: createTransport({ ...settings.server, ...POOL }),
+      from: settings.from,
+    },
   };
   return cached.value;
 }

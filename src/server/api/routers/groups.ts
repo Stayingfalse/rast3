@@ -24,6 +24,7 @@ import { launchInfo, organiserCanMove, setGroupLaunch } from "~/server/group-lau
 import { requireTeamAccess, runsWorkplace } from "~/server/teams";
 import { checkedInMembers, currentSeason, listsReady, seasonWindow } from "~/server/season";
 import { ukDateString, ukMidnight } from "~/lib/uk-date";
+import { pastLastOrder } from "~/server/nobody-left-out";
 import { affiliateFor, getAffiliateSettings } from "~/server/affiliate";
 import {
   createOrgGroup,
@@ -763,7 +764,17 @@ export const groupsRouter = createTRPCRouter({
         group.kind === "ORG"
           ? { assignedUserId: { in: memberIds }, season }
           : { groupId: group.id };
-      const [checkedInCount, pickedToday, giftedToday, waiting] = await Promise.all([
+      const sw = await seasonWindow(ctx.db);
+      // 20 Dec: members still waiting who welcome a gift after Christmas
+      // (16 Dec), counted only once the last-order date has passed
+      const stillWaitingWhere = {
+        id: { in: memberIds },
+        profileCompleted: true,
+        amazonWishlistUrl: { not: null },
+        seasonCheckIns: { some: { season } },
+        ownedWishlist: { none: { season, purchases: { isNot: null } } },
+      };
+      const [checkedInCount, pickedToday, giftedToday, waiting, lateWelcome] = await Promise.all([
         ctx.db.seasonCheckIn.count({ where: { season, userId: { in: memberIds } } }),
         ctx.db.wishlistAssignment.count({ where: { ...ofThisGroup, assignedAt: { gte: dayStart } } }),
         ctx.db.purchase.count({
@@ -771,15 +782,10 @@ export const groupsRouter = createTRPCRouter({
         }),
         // 1 Dec: members taking part this Christmas whose list hasn't had a
         // gift yet (from anyone, in any group): the organiser can nudge
-        ctx.db.user.count({
-          where: {
-            id: { in: memberIds },
-            profileCompleted: true,
-            amazonWishlistUrl: { not: null },
-            seasonCheckIns: { some: { season } },
-            ownedWishlist: { none: { season, purchases: { isNot: null } } },
-          },
-        }),
+        ctx.db.user.count({ where: stillWaitingWhere }),
+        pastLastOrder(sw.lastOrderAt)
+          ? ctx.db.user.count({ where: { ...stillWaitingWhere, lateGiftsSeason: season } })
+          : Promise.resolve(null),
       ]);
       return {
         id: group.id,
@@ -791,10 +797,9 @@ export const groupsRouter = createTRPCRouter({
         discordGuildId: group.discordGuildId,
         createdAt: group.createdAt,
         launch: await (async () => {
-          const w = await seasonWindow(ctx.db);
-          const info = launchInfo(group, w);
+          const info = launchInfo(group, sw);
           // organisers: until it opens, or while nothing's been picked up in it
-          return { ...info, movable: await organiserCanMove(ctx.db, group.id, info.opensAt, w.year) };
+          return { ...info, movable: await organiserCanMove(ctx.db, group.id, info.opensAt, sw.year) };
         })(),
         /** site admins can set any date; organisers until the first pick-up */
         siteAdmin: site,
@@ -803,6 +808,9 @@ export const groupsRouter = createTRPCRouter({
           checkedIn: checkedInCount,
           /** taking part this Christmas, no gift yet (1 Dec) */
           waiting,
+          /** of those, happy to get a gift after Christmas; null until the
+           * day after the last-order date (20 Dec) */
+          lateWelcome,
           today: {
             joined: members.filter((m) => m.joinedAt >= dayStart).length,
             picked: pickedToday,

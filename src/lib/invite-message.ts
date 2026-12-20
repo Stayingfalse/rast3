@@ -82,13 +82,36 @@ export function driveMessage(g: InviteGroup, origin: string, opensOn: string) {
  * Pick-ups hand out the fewest-gifted wishlists first, so one more reaches
  * them. Never names anyone.
  */
-export function stillWaitingMessage(g: InviteGroup, origin: string, waiting: number) {
+export function stillWaitingMessage(
+  g: InviteGroup,
+  origin: string,
+  waiting: number,
+  /** after last orders: how many of them welcome a gift after Christmas (20 Dec) */
+  lateWelcome: number | null = null,
+) {
   const who = waiting === 1 ? "1 of us is" : `${waiting} of us are`;
   return [
     `🎁 ${who} still waiting for a first gift on Random Acts of Santa.`,
+    ...(lateWelcome ? [`${lateWelcomeLine(waiting, lateWelcome)}, so it's not too late.`] : []),
     `Fancy picking up one more? Wishlists with the fewest gifts are handed out first, so yours would reach one of them.`,
     `No draw, no pressure: ${origin}`,
   ].join("\n");
+}
+
+/**
+ * After last orders (20 Dec): "3 of them are happy to get a gift after
+ * Christmas" (or "They're all…"), for the organiser's still-waiting card.
+ */
+export function lateWelcomeLine(waiting: number, lateWelcome: number) {
+  const who =
+    lateWelcome >= waiting
+      ? waiting === 1
+        ? "They're"
+        : "They're all"
+      : lateWelcome === 1
+        ? "1 of them is"
+        : `${lateWelcome} of them are`;
+  return `${who} happy to get a gift after Christmas`;
 }
 
 /**

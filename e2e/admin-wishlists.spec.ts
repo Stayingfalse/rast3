@@ -22,6 +22,7 @@ type Rows = { rows: { name: string; groups: { name: string }[]; problems: { type
 let groupA = "";
 let groupB = "";
 let names: [string, string] = ["", ""];
+let parcelId = "";
 
 test.afterAll(async ({ playwright }, testInfo) => {
   const { baseURL, proxy } = testInfo.project.use;
@@ -71,6 +72,7 @@ test("set up: one person in two friends groups, a Santa reports a problem", asyn
   expect(
     (await mutate(page.request, "wishlist.reportIssue", { assignmentId: parcel!.id, reportType: "DOESNT_EXIST" })).status(),
   ).toBe(200);
+  parcelId = parcel!.id;
 });
 
 test("one row per person, with every group, filterable by any group", async ({ page }, testInfo) => {
@@ -113,3 +115,41 @@ test("one row per person, with every group, filterable by any group", async ({ p
   await expect(page.getByLabel("Show")).toHaveText("Problems reported");
   expect(errors).toEqual([]);
 });
+
+test("the gifted count shows who gifted, when, and their note (20 Dec)", async ({ page }, testInfo) => {
+  const p = testInfo.project.name;
+  // Sid marks Willa's list gifted, with a note
+  await loginAs(page, { email: who("santa", p) });
+  const res = await mutate(page.request, "wishlist.markPurchase", {
+    assignmentId: parcelId,
+    notes: "Sent the blue scarf, should arrive Tuesday",
+  });
+  expect(res.status(), await res.text()).toBe(200);
+
+  const errors = trackPageErrors(page);
+  await loginAs(page, { email: `aw-site-${p}@${E}`, adminLevel: "SITE" });
+  await page.goto("/admin/links");
+  await page.getByLabel("Search").fill(who("owner", p));
+  const row = page.getByRole("row").filter({ hasText: `Willa Wish ${p}` });
+  await row.getByRole("button", { name: `1 gifted: see who gifted Willa Wish ${p}` }).click();
+  const dialog = page.getByRole("dialog", { name: `Gifts for Willa Wish ${p}` });
+  await expect(dialog).toBeVisible();
+  const gift = dialog.getByRole("listitem");
+  await expect(gift).toHaveCount(1);
+  await expect(gift).toContainText("Sid Santa");
+  await expect(gift).toContainText(who("santa", p));
+  await expect(gift).toContainText(/Marked gifted \d{1,2} \w{3}, \d{2}:\d{2}/);
+  await expect(gift).toContainText(`in ${names[0]}`);
+  await expect(gift).toContainText("Sent the blue scarf, should arrive Tuesday");
+  await settle(page);
+  await snap(page, testInfo, "admin-wishlists-gifts");
+
+  // a row with nothing gifted has a plain number, not a button
+  await page.keyboard.press("Escape");
+  await page.getByLabel("Search").fill(who("santa", p));
+  const sid = page.getByRole("row").filter({ hasText: "Sid Santa" });
+  await expect(sid).toHaveCount(1);
+  await expect(sid.getByRole("button", { name: /gifted: see who gifted/ })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+

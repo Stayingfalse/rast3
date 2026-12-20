@@ -9,6 +9,13 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -192,7 +199,9 @@ function WishlistRow({ row: r }: { row: Row }) {
         <Badge variant={r.checkedIn ? "secondary" : "outline"}>{r.checkedIn ? "Checked in" : "Not yet"}</Badge>
       </TableCell>
       <TableCell className="text-right tabular-nums">{r.pickedUp}</TableCell>
-      <TableCell className="text-right tabular-nums">{r.gifted}</TableCell>
+      <TableCell className="text-right tabular-nums">
+        {r.gifted > 0 ? <GiftsButton row={r} /> : r.gifted}
+      </TableCell>
       <TableCell className="max-w-56">
         {r.problems.length ? (
           <ul className="text-post-deep flex flex-col gap-0.5 text-sm">
@@ -243,3 +252,63 @@ function WishlistRow({ row: r }: { row: Row }) {
     </TableRow>
   );
 }
+
+const when = (d: Date | string) =>
+  new Date(d).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/London",
+  });
+
+/**
+ * The gifted count opens who marked each gift, when and their note (owner,
+ * 20 Dec). Site admins only, like the rest of this page.
+ */
+function GiftsButton({ row: r }: { row: Row }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        variant="link"
+        className="h-auto p-0 tabular-nums"
+        aria-label={`${r.gifted} gifted: see who gifted ${r.name}`}
+        onClick={() => setOpen(true)}
+      >
+        {r.gifted}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Gifts for {r.name}</DialogTitle>
+            <DialogDescription>
+              Who marked {r.name.split(" ")[0]}&apos;s list as gifted this season, when, and the note they left.
+            </DialogDescription>
+          </DialogHeader>
+          <ol className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto" aria-label={`Gifts for ${r.name}`}>
+            {r.gifts.map((g) => (
+              <li key={g.id} className="border-input flex flex-col gap-1 border-b pb-3 last:border-b-0 last:pb-0">
+                <p className="text-ink font-semibold">
+                  {g.santa}
+                  {g.santaEmail && <span className="text-ink-soft text-xs font-normal"> · {g.santaEmail}</span>}
+                </p>
+                <p className="text-ink-soft text-sm tabular-nums">
+                  Marked gifted {when(g.at)}
+                  {g.group && ` · in ${g.group}`}
+                  {g.arrivedAt && ` · arrived ${when(g.arrivedAt)}`}
+                </p>
+                {g.note ? (
+                  <p className="text-ink text-sm whitespace-pre-wrap">&ldquo;{g.note}&rdquo;</p>
+                ) : (
+                  <p className="text-ink-soft text-sm italic">No note</p>
+                )}
+              </li>
+            ))}
+          </ol>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+

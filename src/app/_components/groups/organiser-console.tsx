@@ -47,6 +47,7 @@ import {
   inviteLink,
   inviteMessage,
   lastOrderMessage,
+  lateWelcomeLine,
   launchMessage,
   stillWaitingMessage,
 } from "~/lib/invite-message";
@@ -254,7 +255,8 @@ function LastOrders({ g }: { g: Console }) {
 function StillWaiting({ g }: { g: Console }) {
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
-  const message = stillWaitingMessage(g, origin, g.stats.waiting);
+  const late = g.stats.lateWelcome;
+  const message = stillWaitingMessage(g, origin, g.stats.waiting, late);
   const copy = async () => {
     await navigator.clipboard.writeText(message);
     toast.success("Message copied");
@@ -271,6 +273,15 @@ function StillWaiting({ g }: { g: Console }) {
           They&apos;re taking part this Christmas, and nobody has sent them anything yet. A nudge
           in your group&apos;s chat often does it: pick-ups hand out the lists with the fewest gifts
           first.
+          {late !== null && late > 0 && (
+            <>
+              {" "}
+              <span className="text-foreground font-medium">
+                {lateWelcomeLine(g.stats.waiting, late)}.
+              </span>{" "}
+              Their lists go out first now.
+            </>
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

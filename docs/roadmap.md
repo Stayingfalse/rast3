@@ -197,10 +197,7 @@ Suggestions beyond the brief, to schedule when the owner agrees:
 - **Nobody left out**: highlight wishlists with no gifts yet as the season ends, and let generous members (or the org, via CSR budget) pick them up.
 - **Late gifts welcome**: built 16 Dec (see the log), as a priority rather
   than a filter.
-- **Late-gift count for organisers** (idea, 16 Dec): after last orders, the
-  organiser console's "still waiting" line could say how many of those
-  members welcome a late gift, so the group's chat message can say "these
-  are happy to wait".
+- **Late-gift count for organisers**: built 20 Dec (see the log).
 
 ## Log
 
@@ -2627,3 +2624,24 @@ that don't touch the data model. Known items to include:
     the alert). A Google callback with no parameters, or a link with no
     token, is now a warning (`emptyCallback` in `src/server/auth-dynamic.ts`).
     A Google reply with parameters but no "iss" stays an error.
+  - **Waiting on the owner:** merge #144. **Done 19 Dec (owner): merged and
+    live on prod.** Both heartbeats were already back up at 11:43 UTC,
+    before the deploy: Gmail's block lifted by itself. No errors since.
+- **Nightly run, 20 Dec: late-gift count for organisers** (the 16 Dec
+  backlog idea). After the last-order date, the organiser console's "still
+  waiting" card says how many of those members are happy to get a gift
+  after Christmas ("1 of them is happy to get a gift after Christmas. Their
+  lists go out first now."), and the message for the group's chat gets a
+  line: "…so it's not too late." Counts only, never names. Before last
+  orders nothing changes.
+  - `stats.lateWelcome` in `groups.manage` (null until the UK day after the
+    last-order date, `pastLastOrder`), `lateWelcomeLine` and
+    `stillWaitingMessage` in `src/lib/invite-message.ts`. New test in spec
+    `last-order` (it moves dev's last-order date and puts it back).
+  - Prod overnight (19 Dec 15:58 to 20 Dec 04:50 UTC): no errors, no
+    warnings; all three heartbeats up; no open incidents. The first sends of
+    the two new emails can't be counted from here (prod logs only warnings
+    and errors): Admin › Status shows them.
+  - **Next (nightly, 21 Dec):** the owner's answers; otherwise the backlog
+    item the owner picks.
+

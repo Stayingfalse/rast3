@@ -241,6 +241,75 @@ test("a group's Santas see it on the group home, on the day and after", async ({
   await snap(page, testInfo, "last-order-late");
 });
 
+test("after last orders, the organiser sees who's happy with a late gift (20 Dec)", async ({
+  page,
+}, testInfo) => {
+  const p = testInfo.project.name;
+  const name = `E2E Late Owls ${p}`;
+  const errors = trackPageErrors(page);
+  // Hal organises; Lia (happy with a late gift) and Wes (not ticked) are
+  // taking part with wishlists nobody has gifted yet
+  await loginAs(page, { email: `lo-hal-${p}@${E}` });
+  expect(
+    (await mutate(page.request, "profile.saveProfile", { over16: true, firstName: "Hal", lastName: "Host" })).status(),
+  ).toBe(200);
+  const g = (await unwrap(
+    await mutate(page.request, "groups.create", { name, kind: "FRIENDS" }),
+  )) as { id: string; joinCode: string };
+  expect((await mutate(admin, "groups.setStatus", { groupId: g.id, status: "ACTIVE" })).status()).toBe(200);
+  expect((await mutate(admin, "admin.setOpenEarly", { groupId: g.id, open: true })).status()).toBe(200);
+  for (const [who, first, late] of [
+    ["lia", "Lia", true],
+    ["wes", "Wes", false],
+  ] as const) {
+    await loginAs(page, { email: `lo-${who}-${p}@${E}` });
+    expect(
+      (
+        await mutate(page.request, "profile.saveProfile", {
+          over16: true,
+          firstName: first,
+          lastName: "Owl",
+          amazonWishlistUrl: `https://www.amazon.co.uk/hz/wishlist/ls/E2ELATEOWL${who.toUpperCase()}`,
+        })
+      ).status(),
+    ).toBe(200);
+    expect((await mutate(page.request, "groups.join", { code: g.joinCode })).status()).toBe(200);
+    if (late) {
+      const res = await mutate(page.request, "profile.setLateGifts", { welcome: true });
+      expect(res.status(), await res.text()).toBe(200);
+    }
+  }
+
+  await loginAs(page, { email: `lo-hal-${p}@${E}` });
+  const card = () => page.getByText("2 members are still waiting for a first gift");
+  const line = () => page.getByText("1 of them is happy to get a gift after Christmas.", { exact: true });
+  // the day after the last-order date: the count and a line in the message
+  await expect(async () => {
+    await setLastOrder(ukDay(-1));
+    await page.goto(`/groups/${g.id}/manage`);
+    await expect(card()).toBeVisible({ timeout: 5_000 });
+    await expect(line()).toBeVisible({ timeout: 5_000 });
+  }).toPass({ timeout: 45_000 });
+  const message = page.getByLabel("Message for your group's chat");
+  await expect(message).toHaveValue(
+    /2 of us are still waiting for a first gift on Random Acts of Santa\.\n1 of them is happy to get a gift after Christmas, so it's not too late\./,
+  );
+  await expect(message).not.toHaveValue(/Lia|Wes/);
+  await card().scrollIntoViewIfNeeded();
+  await settle(page);
+  await snap(page, testInfo, "console-late-welcome");
+
+  // before it, there's still time for Christmas delivery: no late line
+  await expect(async () => {
+    await setLastOrder(ukDay(3));
+    await page.goto(`/groups/${g.id}/manage`);
+    await expect(card()).toBeVisible({ timeout: 5_000 });
+    await expect(line()).toHaveCount(0);
+  }).toPass({ timeout: 45_000 });
+  await expect(message).not.toHaveValue(/after Christmas/);
+  expect(errors).toEqual([]);
+});
+
 test("the countdown starts on 10 December (or ten days ahead of an earlier date)", async ({
   request,
 }) => {

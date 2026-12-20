@@ -2645,3 +2645,11 @@ that don't touch the data model. Known items to include:
   - **Next (nightly, 21 Dec):** the owner's answers; otherwise the backlog
     item the owner picks.
 
+- **20 Dec (owner): who gifted, on Admin › Wishlists.** The "Gifted" number
+  is now a button. It opens each gift behind it: the Santa (name and
+  email), when they marked it gifted, the group it was picked up in, when it
+  arrived (if the member said so), and the Santa's note, or "No note". Site
+  admins only, like the rest of the page; members still never see who
+  gifted them or the notes. `gifts` on each row of `adminWishlists`
+  (`src/server/admin-wishlists.ts`), `GiftsButton` in
+  `src/app/admin/links/page.tsx`. New test in spec `admin-wishlists`.

@@ -27,6 +27,16 @@ export type AdminWishlistRow = {
   pickedUp: number;
   /** of those, gifted */
   gifted: number;
+  /** the gifts behind that number (owner, 20 Dec): who marked it, when, their note */
+  gifts: {
+    id: string;
+    santa: string;
+    santaEmail: string | null;
+    at: Date;
+    note: string | null;
+    group: string | null;
+    arrivedAt: Date | null;
+  }[];
   problems: { type: string; description: string | null }[];
 };
 
@@ -84,7 +94,16 @@ export async function adminWishlists(
         ownedWishlist: {
           where: { season, isActive: true },
           select: {
-            purchases: { select: { id: true } },
+            group: { select: { name: true } },
+            purchases: {
+              select: {
+                id: true,
+                purchasedAt: true,
+                receivedAt: true,
+                notes: true,
+                user: { select: { firstName: true, lastName: true, name: true, email: true } },
+              },
+            },
             reports: { where: { resolved: false }, select: { reportType: true, description: true } },
           },
         },
@@ -105,6 +124,23 @@ export async function adminWishlists(
     checkedIn: u.seasonCheckIns.length > 0,
     pickedUp: u.ownedWishlist.length,
     gifted: u.ownedWishlist.filter((a) => a.purchases).length,
+    gifts: u.ownedWishlist
+      .flatMap((a) =>
+        a.purchases
+          ? [
+              {
+                id: a.purchases.id,
+                santa: displayName(a.purchases.user),
+                santaEmail: a.purchases.user.email,
+                at: a.purchases.purchasedAt,
+                note: a.purchases.notes?.trim() ? a.purchases.notes.trim() : null,
+                group: a.group?.name ?? null,
+                arrivedAt: a.purchases.receivedAt,
+              },
+            ]
+          : [],
+      )
+      .sort((x, y) => x.at.getTime() - y.at.getTime()),
     problems: u.ownedWishlist.flatMap((a) =>
       a.reports.map((r) => ({ type: r.reportType, description: r.description })),
     ),

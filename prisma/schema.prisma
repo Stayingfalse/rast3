@@ -428,6 +428,10 @@ enum EmailKind {
   /// taking part in the group has had a gift this Christmas (sent only once
   /// the owner approves the wording)
   GROUP_FULLY_GIFTED
+  /// 21 Dec: once, from Boxing Day until 31 December, to members who were
+  /// sent a gift this Christmas and haven't thanked for it yet (sent only
+  /// once the owner approves the wording)
+  BOXING_DAY_THANKS
 }
 
 enum EmailStatus {

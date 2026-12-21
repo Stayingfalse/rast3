@@ -8,7 +8,7 @@ import { TEST_EMAIL_DOMAIN } from "~/server/utils/test-auth";
 import { adminStatusEmails, errorDigestEmails, GROUP_FULLY_GIFTED_APPROVED, groupFullyGiftedEmails, organiserDriveEmails, organiserLiveEmails, organiserReferralEmails } from "./launch";
 import { counted, engagedThisSeason, isQuietHour, REMINDER_DAILY_LIMIT, type Send } from "./rules";
 import { lastError, sendOnce } from "./mailer";
-import { checkInNudge, giftCheckIn, newLists, nobodyLeftOut, noGroup, seasonOpen, seasonRecap, stillWaiting, wishlistProblem } from "./templates";
+import { boxingDayThanks, checkInNudge, giftCheckIn, newLists, nobodyLeftOut, noGroup, seasonOpen, seasonRecap, stillWaiting, wishlistProblem } from "./templates";
 import { roundForPublic } from "~/server/public-stats";
 import { showableBefore } from "~/server/gifts";
 
@@ -61,6 +61,15 @@ const stillWaitingFrom = (season: number) => new Date(Date.UTC(season, 11, 10, 8
  * docs/marketing/nobody-left-out.md: approved by the owner on 18 Dec.
  */
 export const NOBODY_LEFT_OUT_APPROVED = true;
+
+/**
+ * Boxing Day thanks (21 Dec): off until the owner approves the wording in
+ * docs/marketing/boxing-day-thanks.md. From 10:00 UK on 26 December (GMT)
+ * until the end of 31 December, or until gifting closes if sooner.
+ */
+export const BOXING_DAY_APPROVED = false;
+export const boxingDayFrom = (season: number) => new Date(Date.UTC(season, 11, 26, 10));
+const boxingDayUntil = (season: number) => new Date(Date.UTC(season, 11, 31, 23, 59, 59));
 /** per kind per run, to stay well inside SMTP sending limits */
 const BATCH = 100;
 /** failed sends in a row that stop a run (SMTP down or misconfigured); the next run retries */
@@ -95,6 +104,8 @@ export type ReminderRun = {
   nobodyLeftOut: number;
   /** 13 Dec: organisers told everyone in their group has had a gift */
   organisersFullyGifted: number;
+  /** 21 Dec: Boxing Day, members thanked for nothing yet asked to say thanks */
+  boxingDayThanks: number;
   /** quiet hours (9 Nov): only the site admins' status email went this run */
   quiet?: boolean;
 };
@@ -113,6 +124,8 @@ export async function runReminders(
     leftOut = NOBODY_LEFT_OUT_APPROVED,
     leftOutFrom,
     fullyGifted = GROUP_FULLY_GIFTED_APPROVED,
+    thanks = BOXING_DAY_APPROVED,
+    thanksFrom,
   }: {
     now?: Date;
     only?: Prisma.UserWhereInput;
@@ -128,6 +141,10 @@ export async function runReminders(
     leftOut?: boolean;
     /** when "nobody left out" starts (tests; otherwise 14 December) */
     leftOutFrom?: Date;
+    /** send the Boxing Day thanks (tests; otherwise BOXING_DAY_APPROVED) */
+    thanks?: boolean;
+    /** when the Boxing Day thanks starts (tests; otherwise 26 December, 10:00) */
+    thanksFrom?: Date;
     /** send "fully gifted" to organisers (tests; otherwise GROUP_FULLY_GIFTED_APPROVED) */
     fullyGifted?: boolean;
   } = {},
@@ -163,6 +180,7 @@ export async function runReminders(
     stillWaiting: 0,
     nobodyLeftOut: 0,
     organisersFullyGifted: 0,
+    boxingDayThanks: 0,
   };
   let failures = 0;
   let sentToday = await db.emailLog.count({
@@ -333,7 +351,59 @@ export async function runReminders(
   if (recap) run.recaps = await sendRecaps(db, base, season, w, now, send, went);
   if (waiting) run.stillWaiting = await sendStillWaiting(db, base, w, now, waitingFrom ?? stillWaitingFrom(season), send, went);
   if (leftOut) run.nobodyLeftOut = await sendNobodyLeftOut(db, base, w, now, leftOutFrom ?? nobodyLeftOutFrom(season), send, went);
+  if (thanks) run.boxingDayThanks = await sendBoxingDayThanks(db, base, w, now, thanksFrom ?? boxingDayFrom(season), send, went);
   return run;
+}
+
+/**
+ * Boxing Day thanks (21 Dec): once, to members sent a gift this Christmas
+ * that they haven't thanked for. Only gifts old enough to show on the site
+ * count (never a surprise spoiled), and anyone who has posted a thank-you
+ * since their latest such gift is left alone.
+ */
+async function sendBoxingDayThanks(
+  db: PrismaClient,
+  base: Prisma.UserWhereInput,
+  w: { year: number; closesAt: Date },
+  now: Date,
+  from: Date,
+  send: Send,
+  went: (r: Awaited<ReturnType<Send>>) => boolean,
+) {
+  const season = w.year;
+  const until = w.closesAt < boxingDayUntil(season) ? w.closesAt : boxingDayUntil(season);
+  if (now < from || now > until) return 0;
+  const shown = { purchasedAt: { lt: showableBefore(now) } };
+  const members = await db.user.findMany({
+    where: {
+      ...base,
+      ownedWishlist: { some: { season, purchases: { is: { ...shown, kudos: { none: {} } } } } },
+      emailLog: { none: { kind: "BOXING_DAY_THANKS", season, ...counted } },
+    },
+    select: {
+      id: true,
+      email: true,
+      ownedWishlist: {
+        where: { season, purchases: { is: shown } },
+        select: { purchases: { select: { purchasedAt: true, _count: { select: { kudos: true } } } } },
+      },
+    },
+    orderBy: { id: "asc" },
+    take: BATCH,
+  });
+  let sent = 0;
+  for (const u of members) {
+    const gifts = u.ownedWishlist.flatMap((a) => (a.purchases ? [a.purchases] : []));
+    const unthanked = gifts.filter((g) => g._count.kudos === 0).length;
+    const latest = gifts.reduce((t, g) => (g.purchasedAt > t ? g.purchasedAt : t), new Date(0));
+    // a thank-you posted without picking the gift still counts
+    if (unthanked === 0 || (await db.kudos.count({ where: { userId: u.id, createdAt: { gte: latest } } }))) continue;
+    const r = await send(db, { id: u.id, email: u.email! }, "BOXING_DAY_THANKS", season, () =>
+      boxingDayThanks(u.id, season, gifts.length),
+    );
+    if (went(r)) sent++;
+  }
+  return sent;
 }
 
 /**

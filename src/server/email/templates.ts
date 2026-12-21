@@ -339,6 +339,26 @@ export const nobodyLeftOut = (
 };
 
 /**
+ * Boxing Day (21 Dec): once, to members who were sent a gift this Christmas
+ * and haven't thanked for it yet. Wording in docs/marketing/boxing-day-thanks.md.
+ */
+export const boxingDayThanks = (userId: string, season: number, gifts: number) =>
+  render({
+    userId,
+    subject: "Did a mystery Santa make your Christmas?",
+    kicker: `Christmas ${season}`,
+    heading: "Say thank you, Santa-style",
+    paragraphs: [
+      gifts === 1
+        ? "A Santa you'll never meet sent you a gift this Christmas."
+        : `Santas you'll never meet sent you ${gifts} gifts this Christmas.`,
+      "If it's arrived, a thank-you postcard takes a minute. It goes on the thank-you feed under a festive name, so your Santa knows it made someone's day.",
+      "Still on its way? Gifts that arrive in the New Year count too, and there's nothing you need to do.",
+    ],
+    button: { label: "Post a thank-you", path: "/#kudos-section" },
+  });
+
+/**
  * 5 Dec: to site admins when the site logged errors in the last hour. It
  * doesn't depend on Better Stack, which stopped taking data for two days.
  */

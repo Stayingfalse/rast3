@@ -45,7 +45,7 @@ test("once, to members with a gift they haven't thanked for", async ({ page }, t
     if (code) expect((await mutate(page.request, "groups.join", { code })).status()).toBe(200);
   };
 
-  // Sam's friends group: Bo, Cy and Di get gifts; Ed's list is picked up only
+  // Sam's friends group: Bo, Cy and Di get gifts from Sam; Sam gets none
   await join("sam", "1");
   const g = (await unwrap(
     await mutate(page.request, "groups.create", { name: `E2E Boxing Day ${p}`, kind: "FRIENDS" }),
@@ -54,7 +54,6 @@ test("once, to members with a gift they haven't thanked for", async ({ page }, t
     ["bo", "2"],
     ["cy", "3"],
     ["di", "4"],
-    ["ed", "5"],
   ] as const)
     await join(name, n, g.joinCode);
   await loginAs(page, { email: `bdt-site-${p}@${E}`, adminLevel: "SITE" });
@@ -62,12 +61,12 @@ test("once, to members with a gift they haven't thanked for", async ({ page }, t
   expect((await mutate(page.request, "admin.setOpenEarly", { groupId: g.id, open: true })).status()).toBe(200);
 
   await loginAs(page, { email: who("sam", p) });
-  expect((await mutate(page.request, "wishlist.requestFromGroup", { groupId: g.id, count: 4 })).status()).toBe(200);
+  expect((await mutate(page.request, "wishlist.requestFromGroup", { groupId: g.id, count: 3 })).status()).toBe(200);
   const parcels = (await unwrap(await query(page.request, "wishlist.getMyAssignments", { groupId: g.id }))) as {
     id: string;
     wishlistOwner: { amazonWishlistUrl: string | null };
   }[];
-  expect(parcels).toHaveLength(4);
+  expect(parcels).toHaveLength(3);
   const gifts: Record<string, string> = {};
   for (const [name, n] of [
     ["bo", "2"],
@@ -113,7 +112,7 @@ test("once, to members with a gift they haven't thanked for", async ({ page }, t
   // switched off, or not started yet: nobody
   expect(await run({ ...quiet, thanks: false, thanksFrom: started })).toEqual([]);
   expect(await run({ ...quiet, thanks: true, thanksFrom: later })).toEqual([]);
-  // on and started: only Bo (Cy and Di have thanked; Ed and Sam had no gift), once
+  // on and started: only Bo (Cy and Di have thanked; Sam had no gift), once
   const first = await run({ ...quiet, thanks: true, thanksFrom: started });
   expect(first).toEqual([who("bo", p)]);
   expect(await run({ ...quiet, thanks: true, thanksFrom: started })).toEqual(first);

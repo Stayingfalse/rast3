@@ -70,4 +70,7 @@ test("a quick pick-up while the tab's first load is in flight still shows", asyn
   await expect(
     panel.getByRole("article").first().getByText("Wishlist No. 01"),
   ).toBeVisible({ timeout: 10000 });
+  // a held load still on its way when the test ends mustn't fail it (22 Dec:
+  // "route.fetch: Target page ... has been closed" in a full run)
+  await page.unrouteAll({ behavior: "ignoreErrors" });
 });

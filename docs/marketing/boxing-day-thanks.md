@@ -1,8 +1,7 @@
-# Boxing Day "thank your Santa" email (draft, 21 Dec 2026: waiting for the owner)
+# Boxing Day "thank your Santa" email (approved by the owner, 22 Dec 2026)
 
-Sending is off (`BOXING_DAY_APPROVED = false` in
-`src/server/email/reminders.ts`). Approve the wording below (or send changes)
-and it goes on.
+Drafted 21 Dec. Sending is on (`BOXING_DAY_APPROVED = true` in
+`src/server/email/reminders.ts`), from 10:00 UK on 26 December.
 
 **Who:** members whose wishlist was gifted this Christmas, and who haven't
 thanked for every gift yet. A gift counts only once it's old enough to show on

@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { db } from "~/server/db";
 import { emailSettings } from "~/server/email/smtp";
-import { checkInNudge, giftCheckIn, groupFullyGifted, noGroup, organiserReferral, seasonOpen, nobodyLeftOut, seasonRecap, stillWaiting, wishlistProblem } from "~/server/email/templates";
+import { boxingDayThanks, checkInNudge, giftCheckIn, groupFullyGifted, noGroup, organiserReferral, seasonOpen, nobodyLeftOut, seasonRecap, stillWaiting, wishlistProblem } from "~/server/email/templates";
 import { oneClickUrl } from "~/server/email/unsubscribe";
 import { currentSeason, seasonWindow } from "~/server/season";
 import { isTestAuthAuthorised, TEST_EMAIL_DOMAIN } from "~/server/utils/test-auth";
@@ -62,7 +62,7 @@ export async function GET(req: NextRequest) {
 
 const sendBody = z.object({
   to: testAddress,
-  template: z.enum(["seasonOpen", "checkInNudge", "giftCheckIn", "wishlistProblem", "noGroup", "organiserReferral", "seasonRecap", "stillWaiting", "nobodyLeftOut", "groupFullyGifted"]),
+  template: z.enum(["seasonOpen", "checkInNudge", "giftCheckIn", "wishlistProblem", "noGroup", "organiserReferral", "seasonRecap", "stillWaiting", "nobodyLeftOut", "groupFullyGifted", "boxingDayThanks"]),
 });
 
 /** a group this test user organises, for the organisers' emails */
@@ -89,6 +89,8 @@ export async function POST(req: NextRequest) {
           ? giftCheckIn(user.id, season, "test-purchase")
           : input.data.template === "groupFullyGifted"
             ? groupFullyGifted(user.id, season, user.firstName, (await organisedGroup(user.id)) ?? { id: "none", name: "E2E Test Group" }, 8, 5)
+          : input.data.template === "boxingDayThanks"
+            ? boxingDayThanks(user.id, season, 2)
           : input.data.template === "nobodyLeftOut"
             ? nobodyLeftOut(user.id, season, 0, 6, w.lastOrderAt)
           : input.data.template === "stillWaiting"

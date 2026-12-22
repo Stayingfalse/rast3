@@ -2653,3 +2653,22 @@ that don't touch the data model. Known items to include:
   gifted them or the notes. `gifts` on each row of `adminWishlists`
   (`src/server/admin-wishlists.ts`), `GiftsButton` in
   `src/app/admin/links/page.tsx`. New test in spec `admin-wishlists`.
+- **Nightly run, 21 Dec: Boxing Day "thank your Santa" email, built switched
+  off.** No owner pick, so the idea from the 20 Dec update. From 10:00 UK on
+  26 December until 31 December, once, to members sent a gift this Christmas
+  who haven't thanked for it: "Did a mystery Santa make your Christmas?",
+  with a "Post a thank-you" button. Only gifts old enough to show on the site
+  count; anyone who posted a thank-you since their latest gift is skipped.
+  - `BOXING_DAY_APPROVED = false` and `sendBoxingDayThanks` in
+    `src/server/email/reminders.ts`, template `boxingDayThanks`, email kind
+    `BOXING_DAY_THANKS` (migration `20261221060000_boxing_day_thanks`), label
+    on Admin › Status. Spec `boxing-day-thanks`. The hourly run's log line
+    now also counts "nobody left out", "fully gifted" and this email.
+  - Prod, 20 Dec 04:50 to 21 Dec 04:50 UTC: no errors. The scanner came back
+    7 times; its empty sign-in callbacks are now warnings (the 19 Dec fix
+    works), so no alert. All heartbeats up; no incidents.
+  - **Waiting on the owner:** the wording in
+    `docs/marketing/boxing-day-thanks.md`, by 25 December for it to go on
+    Boxing Day; and merging this PR.
+  - **Next (nightly, 22 Dec):** the owner's answers; otherwise the backlog
+    item the owner picks.

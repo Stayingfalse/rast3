@@ -2672,3 +2672,25 @@ that don't touch the data model. Known items to include:
     Boxing Day; and merging this PR.
   - **Next (nightly, 22 Dec):** the owner's answers; otherwise the backlog
     item the owner picks.
+- **22 Dec (owner): #147 merged** (Boxing Day thanks, built off), live on prod
+  (37 migrations). The owner then approved the wording: `BOXING_DAY_APPROVED`
+  is now `true`, so it sends from 10:00 UK on 26 December.
+  - **Next (nightly, 27 Dec):** check the Boxing Day sends on prod (Admin ›
+    Status, errors).
+- **Nightly run, 22 Dec: full regression on dev, no new feature** (Christmas
+  week, #148 waiting). Full e2e suite against dev (`0c2dc24`: prod plus the
+  Boxing Day switch): 395 passed, 4 skipped, 2 failed. Both failures were in
+  the tests, not the site; both fixed and run 3 times each on desktop and
+  mobile (18 of 18 passed):
+  - `pick-up-race`: the held parcel load was still on its way when the test
+    ended ("route.fetch: Target page ... has been closed"). The test now
+    removes its route handlers at the end, ignoring that error.
+  - `nobody-left-out`: the thank-you feed now has a tab per group with the
+    same name as the group's gifting tab, so "the tab named E2E Left Out"
+    matched two. The test now picks it in the "Gifting in" tab list.
+  - Prod, 21 Dec 04:50 to 22 Dec 04:50 UTC: no errors; 73 Auth.js warnings,
+    all from the scanner (now warnings, no alert). Heartbeats up; no incidents.
+  - **Waiting on the owner:** merge #148 (switches the Boxing Day email on)
+    by 25 December; merge this PR (tests only).
+  - **Next (nightly, 23 Dec):** the owner's answers; otherwise a quiet day
+    (Christmas): health checks only.

@@ -2672,3 +2672,8 @@ that don't touch the data model. Known items to include:
     Boxing Day; and merging this PR.
   - **Next (nightly, 22 Dec):** the owner's answers; otherwise the backlog
     item the owner picks.
+- **22 Dec (owner): #147 merged** (Boxing Day thanks, built off), live on prod
+  (37 migrations). The owner then approved the wording: `BOXING_DAY_APPROVED`
+  is now `true`, so it sends from 10:00 UK on 26 December.
+  - **Next (nightly, 27 Dec):** check the Boxing Day sends on prod (Admin ›
+    Status, errors).

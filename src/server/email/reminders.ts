@@ -63,11 +63,11 @@ const stillWaitingFrom = (season: number) => new Date(Date.UTC(season, 11, 10, 8
 export const NOBODY_LEFT_OUT_APPROVED = true;
 
 /**
- * Boxing Day thanks (21 Dec): off until the owner approves the wording in
- * docs/marketing/boxing-day-thanks.md. From 10:00 UK on 26 December (GMT)
+ * Boxing Day thanks (21 Dec): wording approved by the owner on 22 Dec
+ * (docs/marketing/boxing-day-thanks.md). From 10:00 UK on 26 December (GMT)
  * until the end of 31 December, or until gifting closes if sooner.
  */
-export const BOXING_DAY_APPROVED = false;
+export const BOXING_DAY_APPROVED = true;
 export const boxingDayFrom = (season: number) => new Date(Date.UTC(season, 11, 26, 10));
 const boxingDayUntil = (season: number) => new Date(Date.UTC(season, 11, 31, 23, 59, 59));
 /** per kind per run, to stay well inside SMTP sending limits */

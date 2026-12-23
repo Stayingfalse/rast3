@@ -2694,3 +2694,11 @@ that don't touch the data model. Known items to include:
     by 25 December; merge this PR (tests only).
   - **Next (nightly, 23 Dec):** the owner's answers; otherwise a quiet day
     (Christmas): health checks only.
+- **Nightly run, 23 Dec: quiet day (Christmas), health checks only.** Prod
+  and dev healthy (37 and 41 migrations). Prod, 22 Dec 04:50 to 23 Dec 04:50
+  UTC: no errors; 31 Auth.js warnings, all from the scanner. Heartbeats up; no
+  incidents. #148 and #149 still open, both green and clean, no comments.
+  - **Waiting on the owner:** merge #148 by 25 December (Boxing Day email
+    sends from 10:00 UK on 26 December); merge #149 (tests only).
+  - **Next (nightly, 24 Dec):** the owner's answers; otherwise health checks
+    only.

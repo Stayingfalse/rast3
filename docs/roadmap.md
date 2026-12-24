@@ -2702,3 +2702,18 @@ that don't touch the data model. Known items to include:
     sends from 10:00 UK on 26 December); merge #149 (tests only).
   - **Next (nightly, 24 Dec):** the owner's answers; otherwise health checks
     only.
+- **Nightly run, 24 Dec: quiet day (Christmas), health checks only.** Prod
+  and dev healthy. Heartbeats up; no incidents. #148 and #149 still open,
+  green and clean, no comments.
+  - Prod, 23 Dec 04:50 to 24 Dec 04:50 UTC: 1 error, 1 harmless write race,
+    24 scanner warnings. The error (19:29 UTC) was Auth.js
+    `OAuthAccountNotLinked`: a Google or Discord account already linked to a
+    different member. The member saw our error page ("That email address
+    already has an account"). One sign-in only, so no change today.
+  - **Backlog:** that page's wording fits a new account with a known email,
+    but this case is usually a member signed in as one account who connects a
+    Google or Discord account that belongs to another. Add a line such as "or
+    sign out first, then sign in with that account".
+  - **Waiting on the owner:** merge #148 by 25 December (the Boxing Day email
+    sends from 10:00 UK on 26 December); merge #149 (tests only).
+  - **Next (nightly, 25 Dec):** health checks only.

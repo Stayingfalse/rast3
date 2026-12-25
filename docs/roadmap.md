@@ -2717,3 +2717,17 @@ that don't touch the data model. Known items to include:
   - **Waiting on the owner:** merge #148 by 25 December (the Boxing Day email
     sends from 10:00 UK on 26 December); merge #149 (tests only).
   - **Next (nightly, 25 Dec):** health checks only.
+- **Nightly run, 25 Dec: quiet day (Christmas Day), health checks only.**
+  Prod and dev healthy. Heartbeats up; no incidents. Prod, 24 Dec 04:50 to
+  25 Dec 04:50 UTC: no errors; 2 slow tRPC calls; 52 scanner warnings
+  (probes for `.env`, `.git/config`, `config.json` under `/api/auth`, all
+  answered by Auth.js with nothing). #148 and #149 still open, green and
+  clean, no comments.
+  - **Correction on the #148 deadline:** the Boxing Day email sends from
+    10:00 UK on 26 December until 31 December (`boxingDayUntil`). Merged
+    later than 25 December, it still goes out, just from the first hourly run
+    after the deploy (in sending hours, 08:00 to 21:00 UK).
+  - **Waiting on the owner:** merge #148 (best before 10:00 UK on 26
+    December); merge #149 (tests only).
+  - **Next (nightly, 26 Dec):** health checks; if #148 is live, check the
+    first Boxing Day sends (Admin › Status, errors).

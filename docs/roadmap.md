@@ -2731,3 +2731,16 @@ that don't touch the data model. Known items to include:
     December); merge #149 (tests only).
   - **Next (nightly, 26 Dec):** health checks; if #148 is live, check the
     first Boxing Day sends (Admin › Status, errors).
+- **Nightly run, 26 Dec: health checks; one backup failure.** Prod and dev
+  healthy (37 and 41 migrations). Prod, 25 Dec 04:50 to 26 Dec 04:50 UTC: no
+  errors; 1 harmless write race; 14 scanner warnings.
+  - **Backup failure (owner to check):** the nightly backup (`ras/db-backup`,
+    outside Easypanel) reported `fail` to its heartbeat at 03:13 UTC.
+    Better Stack incident 1075777498 is open, and the owner was emailed. The
+    prod database itself is up. The backup script and its env are the
+    owner's, so the routine didn't open them.
+  - #148 not merged yet, so no Boxing Day emails at 10:00 UK. Merged any time
+    up to 31 December, it sends from the next hourly run in sending hours.
+  - **Waiting on the owner:** check the backup; merge #148 and #149.
+  - **Next (nightly, 27 Dec):** health checks; whether the backup ran; if
+    #148 is live, the first Boxing Day sends.

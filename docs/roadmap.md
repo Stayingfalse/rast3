@@ -2744,3 +2744,17 @@ that don't touch the data model. Known items to include:
   - **Waiting on the owner:** check the backup; merge #148 and #149.
   - **Next (nightly, 27 Dec):** health checks; whether the backup ran; if
     #148 is live, the first Boxing Day sends.
+- **Nightly run, 27 Dec: health checks only.** Prod and dev healthy.
+  - **Backup recovered:** incident 1075777498 (26 Dec 03:13 UTC, "fail")
+    resolved itself at 02:37 UTC on 27 Dec, when the next backup reported
+    success. One missed night; no action from the routine. Why it failed is
+    still unknown (the backup is the owner's).
+  - Prod, 26 Dec 04:50 to 27 Dec 04:50 UTC: no log lines at all (no errors,
+    no warnings, not even the scanner). To check logging still works, the
+    routine made one request that logs a warning
+    (`/api/auth/log-check-27dec`); it reached Better Stack within seconds.
+  - #148 and #149 still open, green and clean, no comments. The Boxing Day
+    email can still go out until 31 December once #148 is live.
+  - **Waiting on the owner:** merge #148 and #149.
+  - **Next (nightly, 28 Dec):** health checks; if #148 is live, the first
+    Boxing Day sends.

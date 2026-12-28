@@ -2677,3 +2677,91 @@ that don't touch the data model. Known items to include:
   is now `true`, so it sends from 10:00 UK on 26 December.
   - **Next (nightly, 27 Dec):** check the Boxing Day sends on prod (Admin ›
     Status, errors).
+- **Nightly run, 22 Dec: full regression on dev, no new feature** (Christmas
+  week, #148 waiting). Full e2e suite against dev (`0c2dc24`: prod plus the
+  Boxing Day switch): 395 passed, 4 skipped, 2 failed. Both failures were in
+  the tests, not the site; both fixed and run 3 times each on desktop and
+  mobile (18 of 18 passed):
+  - `pick-up-race`: the held parcel load was still on its way when the test
+    ended ("route.fetch: Target page ... has been closed"). The test now
+    removes its route handlers at the end, ignoring that error.
+  - `nobody-left-out`: the thank-you feed now has a tab per group with the
+    same name as the group's gifting tab, so "the tab named E2E Left Out"
+    matched two. The test now picks it in the "Gifting in" tab list.
+  - Prod, 21 Dec 04:50 to 22 Dec 04:50 UTC: no errors; 73 Auth.js warnings,
+    all from the scanner (now warnings, no alert). Heartbeats up; no incidents.
+  - **Waiting on the owner:** merge #148 (switches the Boxing Day email on)
+    by 25 December; merge this PR (tests only).
+  - **Next (nightly, 23 Dec):** the owner's answers; otherwise a quiet day
+    (Christmas): health checks only.
+- **Nightly run, 23 Dec: quiet day (Christmas), health checks only.** Prod
+  and dev healthy (37 and 41 migrations). Prod, 22 Dec 04:50 to 23 Dec 04:50
+  UTC: no errors; 31 Auth.js warnings, all from the scanner. Heartbeats up; no
+  incidents. #148 and #149 still open, both green and clean, no comments.
+  - **Waiting on the owner:** merge #148 by 25 December (Boxing Day email
+    sends from 10:00 UK on 26 December); merge #149 (tests only).
+  - **Next (nightly, 24 Dec):** the owner's answers; otherwise health checks
+    only.
+- **Nightly run, 24 Dec: quiet day (Christmas), health checks only.** Prod
+  and dev healthy. Heartbeats up; no incidents. #148 and #149 still open,
+  green and clean, no comments.
+  - Prod, 23 Dec 04:50 to 24 Dec 04:50 UTC: 1 error, 1 harmless write race,
+    24 scanner warnings. The error (19:29 UTC) was Auth.js
+    `OAuthAccountNotLinked`: a Google or Discord account already linked to a
+    different member. The member saw our error page ("That email address
+    already has an account"). One sign-in only, so no change today.
+  - **Backlog:** that page's wording fits a new account with a known email,
+    but this case is usually a member signed in as one account who connects a
+    Google or Discord account that belongs to another. Add a line such as "or
+    sign out first, then sign in with that account".
+  - **Waiting on the owner:** merge #148 by 25 December (the Boxing Day email
+    sends from 10:00 UK on 26 December); merge #149 (tests only).
+  - **Next (nightly, 25 Dec):** health checks only.
+- **Nightly run, 25 Dec: quiet day (Christmas Day), health checks only.**
+  Prod and dev healthy. Heartbeats up; no incidents. Prod, 24 Dec 04:50 to
+  25 Dec 04:50 UTC: no errors; 2 slow tRPC calls; 52 scanner warnings
+  (probes for `.env`, `.git/config`, `config.json` under `/api/auth`, all
+  answered by Auth.js with nothing). #148 and #149 still open, green and
+  clean, no comments.
+  - **Correction on the #148 deadline:** the Boxing Day email sends from
+    10:00 UK on 26 December until 31 December (`boxingDayUntil`). Merged
+    later than 25 December, it still goes out, just from the first hourly run
+    after the deploy (in sending hours, 08:00 to 21:00 UK).
+  - **Waiting on the owner:** merge #148 (best before 10:00 UK on 26
+    December); merge #149 (tests only).
+  - **Next (nightly, 26 Dec):** health checks; if #148 is live, check the
+    first Boxing Day sends (Admin › Status, errors).
+- **Nightly run, 26 Dec: health checks; one backup failure.** Prod and dev
+  healthy (37 and 41 migrations). Prod, 25 Dec 04:50 to 26 Dec 04:50 UTC: no
+  errors; 1 harmless write race; 14 scanner warnings.
+  - **Backup failure (owner to check):** the nightly backup (`ras/db-backup`,
+    outside Easypanel) reported `fail` to its heartbeat at 03:13 UTC.
+    Better Stack incident 1075777498 is open, and the owner was emailed. The
+    prod database itself is up. The backup script and its env are the
+    owner's, so the routine didn't open them.
+  - #148 not merged yet, so no Boxing Day emails at 10:00 UK. Merged any time
+    up to 31 December, it sends from the next hourly run in sending hours.
+  - **Waiting on the owner:** check the backup; merge #148 and #149.
+  - **Next (nightly, 27 Dec):** health checks; whether the backup ran; if
+    #148 is live, the first Boxing Day sends.
+- **Nightly run, 27 Dec: health checks only.** Prod and dev healthy.
+  - **Backup recovered:** incident 1075777498 (26 Dec 03:13 UTC, "fail")
+    resolved itself at 02:37 UTC on 27 Dec, when the next backup reported
+    success. One missed night; no action from the routine. Why it failed is
+    still unknown (the backup is the owner's).
+  - Prod, 26 Dec 04:50 to 27 Dec 04:50 UTC: no log lines at all (no errors,
+    no warnings, not even the scanner). To check logging still works, the
+    routine made one request that logs a warning
+    (`/api/auth/log-check-27dec`); it reached Better Stack within seconds.
+  - #148 and #149 still open, green and clean, no comments. The Boxing Day
+    email can still go out until 31 December once #148 is live.
+  - **Waiting on the owner:** merge #148 and #149.
+  - **Next (nightly, 28 Dec):** health checks; if #148 is live, the first
+    Boxing Day sends.
+- **Nightly run, 28 Dec: health checks only.** Prod and dev healthy. All
+  heartbeats up (the backup ran again); no incidents. Prod, 27 Dec 04:52 to
+  28 Dec 04:50 UTC: no errors; 1 harmless write race; 65 scanner warnings
+  (one visit at 20:26 UTC). #148 and #149 still open, green and clean.
+  - **Waiting on the owner:** merge #148 (Boxing Day email, can go out until
+    31 December) and #149 (tests only).
+  - **Next (nightly, 29 Dec):** health checks; if #148 is live, the sends.

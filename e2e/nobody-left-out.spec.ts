@@ -90,7 +90,7 @@ test("picks lists with no gift: no problem first, then fewest holders, then othe
   const status = (await unwrap(await query(page.request, "season.status"))) as { nobodyLeftOut: boolean };
   expect(status.nobodyLeftOut).toBe(true);
   await page.goto("/");
-  await page.getByRole("tab", { name: `E2E Left Out ${p}` }).click();
+  await page.getByRole("tablist", { name: "Gifting in" }).getByRole("tab", { name: `E2E Left Out ${p}` }).click();
   const button = page.getByRole("button", { name: "Pick up one nobody's gifted yet" });
   await expect(button).toBeVisible();
   // the counter (13 Dec): Bo, Cy and Ed have no gift yet (Di has; Sam isn't counted)
@@ -129,7 +129,7 @@ test("picks lists with no gift: no problem first, then fewest holders, then othe
     expect(mine).toHaveLength(4);
     expect(mine[3]!.from).toBe("elsewhere");
     await page.reload();
-    await page.getByRole("tab", { name: `E2E Left Out ${p}` }).click();
+    await page.getByRole("tablist", { name: "Gifting in" }).getByRole("tab", { name: `E2E Left Out ${p}` }).click();
     await expect(page.getByText("Another group").first()).toBeVisible();
     await settle(page);
     await snap(page, testInfo, "nobody-left-out-elsewhere");

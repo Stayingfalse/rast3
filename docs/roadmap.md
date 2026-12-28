@@ -2758,3 +2758,10 @@ that don't touch the data model. Known items to include:
   - **Waiting on the owner:** merge #148 and #149.
   - **Next (nightly, 28 Dec):** health checks; if #148 is live, the first
     Boxing Day sends.
+- **Nightly run, 28 Dec: health checks only.** Prod and dev healthy. All
+  heartbeats up (the backup ran again); no incidents. Prod, 27 Dec 04:52 to
+  28 Dec 04:50 UTC: no errors; 1 harmless write race; 65 scanner warnings
+  (one visit at 20:26 UTC). #148 and #149 still open, green and clean.
+  - **Waiting on the owner:** merge #148 (Boxing Day email, can go out until
+    31 December) and #149 (tests only).
+  - **Next (nightly, 29 Dec):** health checks; if #148 is live, the sends.

@@ -2765,3 +2765,17 @@ that don't touch the data model. Known items to include:
   - **Waiting on the owner:** merge #148 (Boxing Day email, can go out until
     31 December) and #149 (tests only).
   - **Next (nightly, 29 Dec):** health checks; if #148 is live, the sends.
+- **28 Dec (owner): #148 and #149 merged**, live on prod at 13:42 UTC. The
+  Boxing Day email is on; the 13:45 UTC run and every run since had no errors.
+  The count of sends shows on Admin › Status ("Boxing Day thanks").
+- **Nightly run, 29 Dec: clearer "account already in use" sign-in page**
+  (backlog from 24 Dec). Prod healthy: no errors, 29 scanner warnings,
+  heartbeats up, no incidents.
+  - `OAuthAccountNotLinked` (`src/app/auth/error/page.tsx`): title "That
+    account is already in use here" (was "That email address already has an
+    account"), plus a line for members who are already signed in: "Already
+    signed in? That Google or Discord account belongs to another account here.
+    Sign out first, then sign in with it."
+  - New e2e test in `e2e/sign-in-error.spec.ts`.
+  - **Waiting on the owner:** merge this PR.
+  - **Next (nightly, 30 Dec):** health checks; Boxing Day sends end 31 Dec.

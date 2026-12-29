@@ -33,9 +33,14 @@ const MESSAGES: Record<string, { title: string; body: string[]; action: string }
     body: ["Try another sign-in option, or a different account."],
     action: "Choose another way to sign in",
   },
+  // 29 Dec: also seen when a member who is signed in connects a Google or
+  // Discord account that already belongs to another member (prod, 23 Dec)
   OAuthAccountNotLinked: {
-    title: "That email address already has an account",
-    body: ["Sign in the way you did before, for example with an email link, and you'll get your account."],
+    title: "That account is already in use here",
+    body: [
+      "Sign in the way you did before, for example with an email link, and you'll get your account.",
+      "Already signed in? That Google or Discord account belongs to another account here. Sign out first, then sign in with it.",
+    ],
     action: "Sign in another way",
   },
   // Auth.js sends every error it doesn't share as "Configuration". In

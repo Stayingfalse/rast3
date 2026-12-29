@@ -56,6 +56,17 @@ test("the sign-in landing page only offers our own sign-in links (audit, 26 Nov)
   await expect(page.getByRole("link", { name: "Click to Sign In" })).toHaveAttribute("href", real);
 });
 
+test("a Google or Discord account that's already in use says how to get in (29 Dec)", async ({ page }, testInfo) => {
+  await page.goto("/auth/error?error=OAuthAccountNotLinked");
+  await expect(page.getByRole("heading", { name: "That account is already in use here" })).toBeVisible();
+  await expect(page.getByText("Sign in the way you did before")).toBeVisible();
+  await expect(page.getByText("Already signed in? That Google or Discord account belongs to another account here.")).toBeVisible();
+  await settle(page);
+  await snap(page, testInfo, "sign-in-error-account-in-use");
+  await page.getByRole("button", { name: "Sign in another way" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
 test("too many sign-in requests gets its own message", async ({ page }) => {
   await page.goto("/auth/error?error=TooManyRequests");
   await expect(page.getByRole("heading", { name: "Too many sign-in links asked for" })).toBeVisible();

@@ -2779,3 +2779,9 @@ that don't touch the data model. Known items to include:
   - New e2e test in `e2e/sign-in-error.spec.ts`.
   - **Waiting on the owner:** merge this PR.
   - **Next (nightly, 30 Dec):** health checks; Boxing Day sends end 31 Dec.
+- **Nightly run, 30 Dec: health checks only.** Prod and dev healthy. All
+  heartbeats up (backup ran); no incidents. Prod, 29 Dec 04:50 to 30 Dec
+  04:50 UTC: no errors; 1 harmless write race; 30 scanner warnings (one visit,
+  22:03 UTC). Boxing Day emails: every hourly run clean; last day 31 Dec.
+  - **Waiting on the owner:** merge #150 (sign-in error wording).
+  - **Next (nightly, 31 Dec):** health checks; the last Boxing Day sends.

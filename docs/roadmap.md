@@ -2785,3 +2785,11 @@ that don't touch the data model. Known items to include:
   22:03 UTC). Boxing Day emails: every hourly run clean; last day 31 Dec.
   - **Waiting on the owner:** merge #150 (sign-in error wording).
   - **Next (nightly, 31 Dec):** health checks; the last Boxing Day sends.
+- **Nightly run, 31 Dec: health checks only.** Prod and dev healthy. All
+  heartbeats up (backup ran); no incidents. Prod, 30 Dec 04:50 to 31 Dec
+  04:50 UTC: no errors; 7 scanner warnings (one visit, 10:32 UTC). Boxing Day
+  emails: every run clean; today is the last day they can go out.
+  - The season closes on 6 January by default (`season.ts`, unless an admin
+    set another date).
+  - **Waiting on the owner:** merge #150 (sign-in error wording).
+  - **Next (nightly, 1 Jan):** health checks; plan for the season's close.

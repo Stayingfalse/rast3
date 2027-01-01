@@ -2793,3 +2793,17 @@ that don't touch the data model. Known items to include:
     set another date).
   - **Waiting on the owner:** merge #150 (sign-in error wording).
   - **Next (nightly, 1 Jan):** health checks; plan for the season's close.
+- **Nightly run, 1 Jan 2027: health checks; season-close check.** Prod and
+  dev healthy. All heartbeats up (backup ran); no incidents. Prod, 31 Dec
+  04:50 to 1 Jan 04:50 UTC: no errors; 1 harmless write race; 22 scanner
+  warnings. Boxing Day emails ended 31 Dec 23:59 UTC with no errors.
+  - **Season close (6 Jan 23:59 UTC by default):** checked the code. The
+    season year runs 1 Aug to 31 Jul (`seasonYearOf`), so New Year didn't
+    close it early. At close, pick-ups stop (`giftingOpen`), reminder emails
+    stop (their windows end at `closesAt`), and invite posters say "Back next
+    November". Gift pages stay live. `e2e/season.spec.ts` covers this.
+  - **Question for the owner:** after 6 January there is little to watch.
+    Keep the nightly routine, or change it to weekly health checks until the
+    2027 work starts?
+  - **Waiting on the owner:** merge #150 (sign-in error wording).
+  - **Next (nightly, 2 Jan):** health checks.

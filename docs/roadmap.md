@@ -2765,3 +2765,52 @@ that don't touch the data model. Known items to include:
   - **Waiting on the owner:** merge #148 (Boxing Day email, can go out until
     31 December) and #149 (tests only).
   - **Next (nightly, 29 Dec):** health checks; if #148 is live, the sends.
+- **28 Dec (owner): #148 and #149 merged**, live on prod at 13:42 UTC. The
+  Boxing Day email is on; the 13:45 UTC run and every run since had no errors.
+  The count of sends shows on Admin › Status ("Boxing Day thanks").
+- **Nightly run, 29 Dec: clearer "account already in use" sign-in page**
+  (backlog from 24 Dec). Prod healthy: no errors, 29 scanner warnings,
+  heartbeats up, no incidents.
+  - `OAuthAccountNotLinked` (`src/app/auth/error/page.tsx`): title "That
+    account is already in use here" (was "That email address already has an
+    account"), plus a line for members who are already signed in: "Already
+    signed in? That Google or Discord account belongs to another account here.
+    Sign out first, then sign in with it."
+  - New e2e test in `e2e/sign-in-error.spec.ts`.
+  - **Waiting on the owner:** merge this PR.
+  - **Next (nightly, 30 Dec):** health checks; Boxing Day sends end 31 Dec.
+- **Nightly run, 30 Dec: health checks only.** Prod and dev healthy. All
+  heartbeats up (backup ran); no incidents. Prod, 29 Dec 04:50 to 30 Dec
+  04:50 UTC: no errors; 1 harmless write race; 30 scanner warnings (one visit,
+  22:03 UTC). Boxing Day emails: every hourly run clean; last day 31 Dec.
+  - **Waiting on the owner:** merge #150 (sign-in error wording).
+  - **Next (nightly, 31 Dec):** health checks; the last Boxing Day sends.
+- **Nightly run, 31 Dec: health checks only.** Prod and dev healthy. All
+  heartbeats up (backup ran); no incidents. Prod, 30 Dec 04:50 to 31 Dec
+  04:50 UTC: no errors; 7 scanner warnings (one visit, 10:32 UTC). Boxing Day
+  emails: every run clean; today is the last day they can go out.
+  - The season closes on 6 January by default (`season.ts`, unless an admin
+    set another date).
+  - **Waiting on the owner:** merge #150 (sign-in error wording).
+  - **Next (nightly, 1 Jan):** health checks; plan for the season's close.
+- **Nightly run, 1 Jan 2027: health checks; season-close check.** Prod and
+  dev healthy. All heartbeats up (backup ran); no incidents. Prod, 31 Dec
+  04:50 to 1 Jan 04:50 UTC: no errors; 1 harmless write race; 22 scanner
+  warnings. Boxing Day emails ended 31 Dec 23:59 UTC with no errors.
+  - **Season close (6 Jan 23:59 UTC by default):** checked the code. The
+    season year runs 1 Aug to 31 Jul (`seasonYearOf`), so New Year didn't
+    close it early. At close, pick-ups stop (`giftingOpen`), reminder emails
+    stop (their windows end at `closesAt`), and invite posters say "Back next
+    November". Gift pages stay live. `e2e/season.spec.ts` covers this.
+  - **Question for the owner:** after 6 January there is little to watch.
+    Keep the nightly routine, or change it to weekly health checks until the
+    2027 work starts?
+  - **Waiting on the owner:** merge #150 (sign-in error wording).
+  - **Next (nightly, 2 Jan):** health checks.
+- **Nightly run, 2 Jan: health checks only.** Prod and dev healthy. All
+  heartbeats up (backup ran); no incidents. Prod, 1 Jan 04:50 to 2 Jan 04:50
+  UTC: no errors; 2 harmless write races; 72 scanner warnings (one visit,
+  02:03 UTC).
+  - **Waiting on the owner:** merge #150; answer on the routine's pace after
+    6 January (nightly or weekly).
+  - **Next (nightly, 3 Jan):** health checks.

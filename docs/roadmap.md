@@ -2807,3 +2807,10 @@ that don't touch the data model. Known items to include:
     2027 work starts?
   - **Waiting on the owner:** merge #150 (sign-in error wording).
   - **Next (nightly, 2 Jan):** health checks.
+- **Nightly run, 2 Jan: health checks only.** Prod and dev healthy. All
+  heartbeats up (backup ran); no incidents. Prod, 1 Jan 04:50 to 2 Jan 04:50
+  UTC: no errors; 2 harmless write races; 72 scanner warnings (one visit,
+  02:03 UTC).
+  - **Waiting on the owner:** merge #150; answer on the routine's pace after
+    6 January (nightly or weekly).
+  - **Next (nightly, 3 Jan):** health checks.
